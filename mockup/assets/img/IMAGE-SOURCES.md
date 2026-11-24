@@ -115,3 +115,5 @@ b2.crop((2400, 3200, 6000, 5277)) # photo-brand-detail
 路線圖不是圖檔：照舊站 `dental-map.png`（606×448）重畫成頁面內的 SVG。
 
 常見問題頁頁首（2026-11-24）：`faq-hero-qa.jpg` ← Tim 提供的 `20skin-qa-bubbles.png`（1920×1080，Q&A 對話框插圖），框是 4:3，置中裁 `(240, 0, 1680, 1080)`（主體在 x 440–1486，不會切到），JPEG q88。FAQ 首頁與分類頁共用。只取代這一處的 `stock-bamboo-corridor.jpg`（困擾總覽、案例頁仍在用那張）。
+
+肌膚困擾總覽頁首（2026-11-24）：`concerns-hero-mirror.jpg` ← Tim 提供的 `smiling-young-woman-looking-mirror-home-bathroom.jpg`（7360×4912），框是 3:2，上下各裁 2px 後縮成 1800×1200，JPEG q85。⚠️ 授權來源未記錄（檔名是素材庫慣例），上線前請確認。取代這一處的 `stock-bamboo-corridor.jpg`（案例頁仍在用那張）。

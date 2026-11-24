@@ -44,7 +44,7 @@ usePageHead({
       </div>
       <div class="cov-hero__media">
         <div class="cov-hero__frame">
-          <img src="/assets/img/stock-bamboo-corridor.jpg" alt="木格柵長廊與竹意象" width="1800" height="1199">
+          <img src="/assets/img/concerns-hero-mirror.jpg" alt="對著鏡子檢查臉部肌膚的女性" width="1800" height="1200">
         </div>
       </div>
     </div>
