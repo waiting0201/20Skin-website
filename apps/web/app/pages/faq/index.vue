@@ -67,7 +67,7 @@ usePageHead({
       </div>
 
       <div class="faq-hero__media">
-        <img src="/assets/img/stock-bamboo-corridor.jpg" alt="木格柵長廊與竹意象" width="1800" height="1199">
+        <img src="/assets/img/faq-hero-qa.jpg" alt="Q&A 對話框插圖" width="1440" height="1080">
       </div>
     </div>
   </section>
