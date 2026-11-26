@@ -73,22 +73,31 @@ public sealed class UploadHandler(
         if (string.IsNullOrWhiteSpace(dto.BlobPath) || string.IsNullOrWhiteSpace(dto.OriginalFileName))
             throw AppException.BadRequest(ErrorCodes.ValidationRequired, "缺少 blobPath 或原始檔名。");
 
+        // 🔴 只收 SAS 簽出來的暫存檔（2026-11-26 上線前稽核）。下面每一條失敗分支都會刪掉
+        //    dto.BlobPath、成功時 PromoteAsync 也會刪掉來源 —— 不擋的話，送一個正式圖片的路徑
+        //    （看公開網址就知道）就能把線上那張圖搬走或刪掉。
+        if (!BlobPaths.IsIncoming(dto.BlobPath))
+            throw AppException.BadRequest(ErrorCodes.ValidationRequired, "blobPath 不是有效的上傳暫存路徑。");
+
         // ⚠️ 直傳模式下伺服器端驗不了上傳「過程」——驗證全部後移到這裡：
         // 下載整份內容、判定真實型別、量測大小（docs/11 §9）。
-        var inspection = await blobStorage.InspectAsync(publicContainer, dto.BlobPath, ct);
-        var detection = MediaSniffer.Detect(inspection.Head);
-
-        if (detection is null || !detection.IsImage)
-        {
-            await blobStorage.DeleteAsync(publicContainer, dto.BlobPath, ct);
-            throw AppException.BadRequest(ErrorCodes.UploadType, "檔案不是可辨識的圖片格式。");
-        }
+        // 🔴 大小先看屬性、超過就不下載：SAS 本身限制不了大小，先下載再比等於讓人用一個幾 GB 的檔
+        //    把 Function 的記憶體吃光。
+        var inspection = await blobStorage.InspectAsync(publicContainer, dto.BlobPath, MaxImageBytes, ct);
 
         if (inspection.ByteSize > MaxImageBytes)
         {
             await blobStorage.DeleteAsync(publicContainer, dto.BlobPath, ct);
             throw AppException.BadRequest(
                 ErrorCodes.UploadSize, $"檔案大小超過上限（{MaxImageBytes / 1024 / 1024} MB）。");
+        }
+
+        var detection = MediaSniffer.Detect(inspection.Head);
+
+        if (detection is null || !detection.IsImage)
+        {
+            await blobStorage.DeleteAsync(publicContainer, dto.BlobPath, ct);
+            throw AppException.BadRequest(ErrorCodes.UploadType, "檔案不是可辨識的圖片格式。");
         }
 
         // 🔴 衍生尺寸（ImageVariants）先編碼、再搬正式路徑：解不開的圖在這一步就失敗，

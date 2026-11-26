@@ -580,7 +580,8 @@ public sealed class PublicContentHandler(
 
     private static (int Page, int PageSize) ReadPaging(HttpRequest req)
     {
-        var page = int.TryParse(req.Query["page"], out var p) && p > 0 ? p : 1;
+        // ⚠️ 頁碼也要夾：`page=2147483647` 會讓 (page-1)*pageSize 溢位成負數，SQL 回 500。
+        var page = int.TryParse(req.Query["page"], out var p) && p > 0 ? Math.Min(p, 100_000) : 1;
         var size = int.TryParse(req.Query["pageSize"], out var s) && s > 0 ? s : DefaultPageSize;
         // ⚠️ 上限要夾住 —— 少了它，`?pageSize=99999` 就是一個任何人都打得到的
         //    「把整個資料庫拉出來」開關。

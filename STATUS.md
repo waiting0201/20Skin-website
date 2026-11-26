@@ -5,7 +5,7 @@
 > 分工：本檔記錄**狀態**；[`docs/`](docs/README.md) 的十二份文件記錄各領域的**規格與施工標準**；
 > [`CLAUDE.md`](CLAUDE.md) 記錄**專案規範、關鍵數字與已定案決策**。三份不要互相抄，各司其職。
 
-**最後更新**：2026-10-02
+**最後更新**：2026-11-26
 
 ---
 
@@ -107,6 +107,38 @@ AI FAQ 開關也接上了那三支執行期端點。詳見 §三。
 | ~~提案~~ | ~~**AI FAQ 連本地端**（院內 OpenClaw）~~ 2026-10-19 決定**不整合**，AI 問答維持 Gemini（決策 28）。院方串接說明 PDF 作廢、不要交付 | [docs/proposals/ai-faq-local-agent.md](docs/proposals/ai-faq-local-agent.md) |
 
 ---
+
+### 2026-11-26：上線前全站除錯與弱點稽核
+
+自動檢查全過：web／admin typecheck、`verify:css`、`verify:seo-head`、後端測試 **314**（新增 29）、
+NuGet 無已知弱點；對正式站 `verify:links` **2097 頁／146292 條站內連結零斷鏈**、sitemap 1182 條全打得開
+（62 條內文舊連結經 301，可再改成直連）。
+
+**已修（程式，尚未部署）**：
+| 嚴重度 | 問題 | 修在 |
+|---|---|---|
+| 🔴 高 | `upload/commit` 收任何 `blobPath` → 能搬走／刪掉線上任一張圖 | `UploadHandler`＋`Common/BlobPaths.cs`（只收 `incoming/{32hex}.ext`） |
+| 🔴 高 | 刪 blob 不驗路徑形狀（內容 JSON 帶 `../system-state/…` 會被拿去刪） | `BlobStorageService.DeleteAsync`（只刪兩種形狀；正式儲存體 23185 個檔全符合） |
+| 🔴 高 | 選單、據點 LINE／地圖、允赫齒科、頁尾社群、預約網址存 `javascript:` 會在全站執行 | 前台 `utils/safeUrl.ts`＋後端 `Common/SafeUrl.cs`（設定、選單、301 目標） |
+| 🔴 高 | 法務頁條文 `v-html`，內容其實來自後台 | `legalParagraphHtml()`：全跳脫、只還原 `<a href>` |
+| 🔴 高 | 限流取 XFF **第一段**（用戶端自填）→ `/ai/ask`、`/contact` 限流可繞過 | `RequestContext.IpAddress` 改取最後一段 |
+| 🟡 中 | SSR 頁面沒有任何安全標頭（`globalHeaders` 只套到靜態檔）；後台可被 iframe 嵌入 | `nuxt.config.ts` 的 `routeRules`＋`globalHeaders` |
+| 🟡 中 | commit 先整檔下載才比大小（可用超大檔吃光記憶體） | `InspectAsync` 先看屬性 |
+| 🟡 中 | 公開搜尋無上限（搜「的」回 1325 份快照、0.5 MB） | 最多 100 筆、關鍵字 50 字 |
+| 🟡 中 | 重設密碼／停用不撤銷 refresh token；`account.manage` 可自封超管 | `AccountHandler` |
+| 🟢 低 | JWT 金鑰缺漏時退回 repo 裡的字串（正式站有設 64 字元，未被利用） | 非本機缺金鑰就起不來 |
+| 🟢 低 | 登入時間差可列舉帳號、聯絡表單無長度上限、`page` 整數溢位、301 目標可站外 | 各 Handler |
+| 🟢 低 | `safeHref` 放行 `/\evil.com` | `inlineRuns.ts` |
+
+**沒有修、要決定的**：
+- 🔴 **資料庫容量**：Basic 5 DTU 在一個爬蟲（verify:links）下就到 100%，搜尋拉長到 11 秒、超過前台 8 秒逾時，
+  全站每頁變慢。不做快取（決策 14）＋上線後 Googlebot 會全站爬 → 建議上線前升 S0／S1，或重新評估快取
+- 有編輯權的人仍可在內容欄位填「別筆內容的正式圖片路徑」，換圖時把它刪掉（內部人員才做得到）
+- 後台沒有 `script-src` CSP（第二道 XSS 防線）；`incoming/` 暫存檔在公開容器且不會自動清（建議加 lifecycle 規則）
+- access token 在停用／降權後仍有效到過期（`Jwt__AccessTokenMinutes`）
+- `pnpm audit`：`source-map-js`（建置期）、`@tiptap/core` 2.x 的 `__proto__` 問題（修正版在 3.x，要大改版）
+- 仍待的上線設定：SMTP（2026-11-26 `az` 再確認仍沒有 `Smtp__*`）、`api.20skin.tw`＋CORS＋reCAPTCHA 網域、
+  正式網域前的 Cloudflare 不可擋 AI 爬蟲（`20skin.4webdemo.com` 對 GPTBot／ClaudeBot／PerplexityBot 仍是 403）
 
 ### 2026-10-02：能直接做的驗證與工具
 

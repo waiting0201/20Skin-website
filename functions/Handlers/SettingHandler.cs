@@ -134,8 +134,8 @@ public sealed class SettingHandler(
                 throw AppException.BadRequest(ErrorCodes.ValidationFormat, $"{key} 必須是 true 或 false。");
             case SettingValueType.Number when !double.TryParse(value, out _):
                 throw AppException.BadRequest(ErrorCodes.ValidationFormat, $"{key} 必須是數字。");
-            case SettingValueType.Url when !Uri.TryCreate(value, UriKind.Absolute, out _):
-                throw AppException.BadRequest(ErrorCodes.ValidationFormat, $"{key} 必須是合法網址。");
+            case SettingValueType.Url when !Uri.TryCreate(value, UriKind.Absolute, out _) || !SafeUrl.IsHttp(value):
+                throw AppException.BadRequest(ErrorCodes.ValidationFormat, $"{key} 必須是 http:// 或 https:// 開頭的網址。");
             case SettingValueType.Json:
                 try
                 {

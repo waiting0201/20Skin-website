@@ -137,7 +137,13 @@ export default defineNuxtConfig({
           ],
         },
 
+        // 🔴 **這一份只套到 SWA 自己送出的靜態檔（含 /admin/）**，SSR function 回的頁面
+        //    一個都拿不到（2026-11-26 對正式站實測：首頁沒有 nosniff、沒有 Referrer-Policy）。
+        //    SSR 那一半由下方的 `routeRules` 補，兩份要一起改。
         globalHeaders: {
+          // 防點擊劫持：後台登入頁被別的網站用 iframe 疊起來誘導點擊。
+          'X-Frame-Options': 'SAMEORIGIN',
+          'Content-Security-Policy': "frame-ancestors 'self'",
           'X-Content-Type-Options': 'nosniff',
           'Referrer-Policy': 'strict-origin-when-cross-origin',
           'Strict-Transport-Security': 'max-age=63072000; includeSubDomains; preload',
@@ -183,6 +189,22 @@ export default defineNuxtConfig({
         ],
 
         mimeTypes: { '.webmanifest': 'application/manifest+json' },
+      },
+    },
+  },
+
+  // SSR 頁面的安全標頭（靜態檔那一半在上面的 globalHeaders，理由見那裡）。
+  // ⚠️ 只放「防框架嵌入／防 MIME 猜測／來源政策」這種不會擋到任何資源的。
+  //    完整的 CSP 要先盤點 GTM、reCAPTCHA、Google 地圖、Nuxt 的內聯 script，
+  //    寫錯的症狀是表單送不出去或地圖空白，不要順手加。
+  // ⚠️ HSTS 不在這裡：SWA 已對 SSR 回應加上，重複會變成兩行。
+  routeRules: {
+    '/**': {
+      headers: {
+        'X-Frame-Options': 'SAMEORIGIN',
+        'Content-Security-Policy': "frame-ancestors 'self'",
+        'X-Content-Type-Options': 'nosniff',
+        'Referrer-Policy': 'strict-origin-when-cross-origin',
       },
     },
   },

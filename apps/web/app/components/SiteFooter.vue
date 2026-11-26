@@ -9,13 +9,18 @@
 import { getFooterColumns, getClinicNap, getLegalLinks } from '~/data/navigation'
 import { getSiteSettings } from '~/data/site-settings'
 import { socialIcon } from '~/data/_presentation'
+import { safeUrl } from '~/utils/safeUrl'
 
 const [FOOTER_COLUMNS, CLINIC_NAP, LEGAL_LINKS, SITE] = await Promise.all([
   getFooterColumns(), getClinicNap(), getLegalLinks(), getSiteSettings(),
 ])
 
 // 圖示在這裡一次算完 —— 樣板裡呼叫兩次（fill-rule 一次、d 一次）等於每個連結算兩遍。
-const SOCIAL_LINKS = SITE.socialLinks.map((s) => ({ ...s, icon: socialIcon(s.url) }))
+// ⚠️ 後台填的網址要過協定白名單（safeUrl），不合格的整筆不顯示。
+const SOCIAL_LINKS = SITE.socialLinks
+  .map((s) => ({ ...s, url: safeUrl(s.url) }))
+  .filter((s) => s.url)
+  .map((s) => ({ ...s, icon: socialIcon(s.url) }))
 
 // ⚠️ 退路不帶年份：寫死年份的版權列會在跨年那一刻變成錯的，而那一行只有在
 //    「API 連不上」時才會出現 —— 正常情況下顯示的是後台那一欄的值。

@@ -50,6 +50,8 @@ public sealed class AuthHandler(
     // 但 API 要求傳一個非 null 實例——這裡建一個空殼即可，不對應任何真正的使用者。
     private static readonly User HasherPlaceholder = new();
     private static readonly IPasswordHasher<User> Hasher = new PasswordHasher<User>();
+    /// <summary>給「帳號不存在」那條路做一次等價的雜湊運算用，內容無意義。</summary>
+    private static readonly string DummyHash = Hasher.HashPassword(HasherPlaceholder, Guid.NewGuid().ToString("N"));
 
     private TimeSpan RefreshTokenLifetime => TimeSpan.FromDays(
         int.TryParse(configuration["Jwt:RefreshTokenDays"], out var d) ? Math.Max(1, d) : 30);
@@ -82,6 +84,9 @@ public sealed class AuthHandler(
         // ⚠️ 失敗訊息不區分「帳號不存在」與「密碼錯誤」（docs/10 §2）。
         if (user is null)
         {
+            // 帳號不存在時也跑一次雜湊比對：少了它，「查無此帳號」回得明顯比「密碼錯誤」快，
+            // 量回應時間就能列舉出哪些帳號存在（2026-11-26 上線前稽核）。
+            Hasher.VerifyHashedPassword(HasherPlaceholder, DummyHash, body.Password ?? string.Empty);
             await rateLimit.RecordFailureAsync(userName, ip);
             throw InvalidCredentials();
         }

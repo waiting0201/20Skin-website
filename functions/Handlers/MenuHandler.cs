@@ -162,6 +162,10 @@ public sealed class MenuHandler(Skin20DbContext db, ISqlConnectionFactory sqlFac
                 throw AppException.BadRequest(ErrorCodes.ValidationRequired, $"{name}缺少要連結的內容。");
             case MenuLinkKind.InternalPath or MenuLinkKind.ExternalUrl when string.IsNullOrWhiteSpace(node.Url):
                 throw AppException.BadRequest(ErrorCodes.ValidationRequired, $"{name}缺少連結網址。");
+            // 🔴 網址會原樣進前台每一頁的 href（2026-11-26 上線前稽核）：擋 `javascript:` 與 `//站外`。
+            case MenuLinkKind.InternalPath or MenuLinkKind.ExternalUrl when !SafeUrl.IsLink(node.Url!.Trim()):
+                throw AppException.BadRequest(
+                    ErrorCodes.ValidationFormat, $"{name}的網址要以 / 或 https:// 開頭（也可以是 mailto:、tel:）。");
         }
     }
 

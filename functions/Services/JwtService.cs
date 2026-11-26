@@ -44,6 +44,17 @@ public sealed class JwtService : IJwtService
         _logger = logger;
 
         var secret = configuration["Jwt:Secret"];
+        // 🔴 本機以外缺金鑰（或短於 32 bytes）就讓 API 起不來（2026-11-26 上線前稽核）。
+        //    原本只記一行 warning 就退回下面那個寫在 repo 裡的字串 —— 正式站漏設一次，
+        //    任何人都能自己簽一張 is_superadmin=true 的權杖。起不來會在部署後的 /health 當場被看到，
+        //    比「看起來正常、其實門是開的」好得多。
+        var isLocalDev = string.Equals(
+            Environment.GetEnvironmentVariable("AZURE_FUNCTIONS_ENVIRONMENT"), "Development",
+            StringComparison.OrdinalIgnoreCase);
+        if (!isLocalDev && (string.IsNullOrWhiteSpace(secret) || Encoding.UTF8.GetByteCount(secret) < 32))
+            throw new InvalidOperationException(
+                "Jwt:Secret 未設定或短於 32 bytes。正式環境的 Application Settings 必須設定 Jwt__Secret。");
+
         if (string.IsNullOrWhiteSpace(secret))
         {
             // 正式環境的 Function App Application Settings 一定要覆蓋 Jwt__Secret

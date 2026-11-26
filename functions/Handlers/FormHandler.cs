@@ -38,6 +38,7 @@ public sealed class FormHandler(
 {
     /// <summary>對齊 <c>QuestionInbox.QuestionText</c> 的欄位長度（docs/08 §F：nvarchar(500)）。</summary>
     private const int MaxQuestionTextLength = QuestionInboxWriter.MaxQuestionTextLength;
+    private const int MaxContactMessageLength = 3000;
 
     public async Task<IActionResult> SubmitContactAsync(HttpRequest req)
     {
@@ -59,6 +60,15 @@ public sealed class FormHandler(
 
         if (!body.PrivacyConsent)
             throw AppException.BadRequest(ErrorCodes.ValidationRequired, "請先同意隱私權政策。");
+
+        // 🔴 長度上限（2026-11-26 上線前稽核）。原本沒有任何上限：一次送一份幾 MB 的「內容」
+        //    就是一封幾 MB 的通知信寄進院方信箱。數字刻意寬鬆，一般詢問碰不到。
+        if (name.Length > 50 || (phone?.Length ?? 0) > 30 || (emailAddress?.Length ?? 0) > 254
+            || (body.Site?.Trim().Length ?? 0) > 100 || (body.Topic?.Trim().Length ?? 0) > 100)
+            throw AppException.BadRequest(ErrorCodes.ValidationRange, "姓名、電話或 Email 太長了，請確認後再送出。");
+        if (message.Length > MaxContactMessageLength)
+            throw AppException.BadRequest(
+                ErrorCodes.ValidationRange, $"內容請在 {MaxContactMessageLength} 字以內，較長的說明可以來電或透過 LINE 聯繫。");
 
         var ip = RequestContext.IpAddress(req);
 

@@ -14,6 +14,7 @@
 // 涉及醫療廣告與責任歸屬，這兩份的條文需要院方法務提供。這裡先給頁面骨架與
 // 明確的「待補」提示，不假裝已經有內容。
 import { getLegalDocs } from '~/data/pages'
+import { legalParagraphHtml } from '~/utils/safeUrl'
 
 const LEGAL_DOCS = await getLegalDocs()
 
@@ -94,9 +95,9 @@ usePageHead({
       <div v-if="doc.sections.length" class="legal-content">
         <section v-for="s in doc.sections" :key="s.id" class="legal-section" :id="s.id">
           <h2>{{ s.heading }}</h2>
-          <!-- v-html：內容全部來自 ~/data/pages.ts 的靜態資料（我們自己寫的，不是使用者輸入），
-               只有「聯絡我們」那一句需要保留行內連結，其餘都是純文字，安全。 -->
-          <p v-for="(p, i) in s.paragraphs" :key="i" v-html="p"></p>
+          <!-- 🔴 條文來自後台（不是靜態資料），一律先過 legalParagraphHtml()：
+               整段跳脫，只還原「聯絡我們」那種 <a href> 連結。不要改回直接 v-html。 -->
+          <p v-for="(p, i) in s.paragraphs" :key="i" v-html="legalParagraphHtml(p)"></p>
           <ul v-if="s.list" class="legal-list">
             <li v-for="(item, i) in s.list" :key="i">{{ item }}</li>
           </ul>

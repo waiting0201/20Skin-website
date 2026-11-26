@@ -21,6 +21,7 @@ import { eyebrowFor } from './_presentation'
 import { getClinicNap, telHref } from './navigation'
 import { hoursTableOf, mapEmbedUrlOf, mapLinkUrlOf, type ClinicHoursTableRow } from './clinics'
 import { roleText } from '~/utils/role'
+import { safeUrl } from '~/utils/safeUrl'
 
 /** slug → 那一筆頁面。⚠️ 每個請求只取一次（`loadUnit` 以請求為範圍去重）。 */
 const pageIndex = async () => bySlug(await loadUnit(UNIT.page))
@@ -333,8 +334,8 @@ export async function getDentalPage(): Promise<DentalPage | undefined> {
     phoneHref: telHref(phone),
     address,
     registration: (doc.registration ?? '').trim(),
-    lineUrl: (doc.lineUrl ?? '').trim(),
-    facebookUrl: (doc.facebookUrl ?? '').trim(),
+    lineUrl: safeUrl(doc.lineUrl),
+    facebookUrl: safeUrl(doc.facebookUrl),
     heroImage: hero ? { ...hero, alt: hero.alt || '允赫齒科' } : DENTAL_DEFAULT_HERO,
     heroCaption: (doc.heroCaption ?? '').trim(),
     servicesNote: (doc.servicesNote ?? '').trim(),
@@ -359,7 +360,7 @@ export async function getDentalPage(): Promise<DentalPage | undefined> {
 export interface LegalSection {
   id: string
   heading: string
-  /** 純文字，僅「聯絡我們」那一句例外含有信任內部的 <a> 標記，頁面用 v-html 渲染。 */
+  /** 純文字，僅「聯絡我們」那一句例外含有 <a> 標記。頁面先過 legalParagraphHtml() 再 v-html（後台改得動，不可信任）。 */
   paragraphs: string[]
   list?: string[]
 }

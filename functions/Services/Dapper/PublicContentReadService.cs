@@ -400,6 +400,9 @@ public sealed class PublicContentReadService(ISqlConnectionFactory factory) : IP
         return items.AsList();
     }
 
+    /// <summary>一次搜尋最多回幾筆。前台顯示「找到 N 筆」，超過時就是 100。</summary>
+    public const int MaxSearchHits = 100;
+
     public async Task<IReadOnlyList<SearchHitRow>> SearchAsync(
         string keyword, CancellationToken ct = default)
     {
@@ -422,20 +425,37 @@ public sealed class PublicContentReadService(ISqlConnectionFactory factory) : IP
 
         // ⚠️ 標題命中的排前面 —— 搜「皮秒雷射」時那個療程頁該在第一個，
         //    而不是某篇剛好提到它的文章。這條與靜態索引時代的排序規則相同。
+        // 🔴 **最多 MaxSearchHits 筆，而且快照只讀那幾筆**（2026-11-26 上線前稽核）。
+        //    原本搜一個「的」會讀回 1325 份完整快照（回應 0.5 MB），而這支端點是公開的、不需要登入 ——
+        //    同時打幾次就把 Basic 5 DTU 吃滿，全站每一頁都跟著變慢（當天實測：一個爬蟲就讓搜尋 11 秒、
+        //    超過前台 8 秒逾時）。先在 ContentItems 上排好序取前 N 個 Id，再 join 快照。
+        //    標籤與搜尋頁／404 本來就會被 Handler 丟掉，挪進 SQL 才不會佔掉名額。
         var sql = $"""
+            WITH hits AS (
+                SELECT TOP (@MaxHits)
+                       ci.Id,
+                       CASE WHEN ci.Title LIKE @Pattern THEN 0 ELSE 1 END AS TitleRank
+                FROM ContentItems ci
+                LEFT JOIN Terms t ON t.Id = ci.Id
+                LEFT JOIN Pages p ON p.Id = ci.Id
+                WHERE {Visibility.PublicFilter}
+                  AND (ci.Title LIKE @Pattern OR ci.SearchText LIKE @Pattern)
+                  AND (t.TermType IS NULL OR t.TermType <> @ArticleTag)
+                  AND (p.SystemKey IS NULL OR p.SystemKey NOT IN ('search', 'not-found'))
+                ORDER BY TitleRank, ci.ContentType, ci.SortOrder, ci.Id
+            )
             SELECT
                    ci.ContentType, ci.Slug, ci.UrlPath, ci.Title, cv.Snapshot,
-                   CAST(CASE WHEN ci.Title LIKE @Pattern THEN 1 ELSE 0 END AS bit) AS TitleHit
-            {FromPublished}
-            WHERE {Visibility.PublicFilter}
-              AND (ci.Title LIKE @Pattern OR ci.SearchText LIKE @Pattern)
-            ORDER BY CASE WHEN ci.Title LIKE @Pattern THEN 0 ELSE 1 END,
-                     ci.ContentType, ci.SortOrder, ci.Id
+                   CAST(CASE WHEN h.TitleRank = 0 THEN 1 ELSE 0 END AS bit) AS TitleHit
+            FROM hits h
+            INNER JOIN ContentItems ci ON ci.Id = h.Id
+            INNER JOIN ContentVersions cv ON cv.Id = ci.PublishedVersionId
+            ORDER BY h.TitleRank, ci.ContentType, ci.SortOrder, ci.Id
             """;
 
         var items = await connection.QueryAsync<SearchHitRow>(new CommandDefinition(
             sql,
-            new { Pattern = pattern, Now = Clock.UtcNow },
+            new { Pattern = pattern, Now = Clock.UtcNow, MaxHits = MaxSearchHits, ArticleTag = (byte)TermType.ArticleTag },
             cancellationToken: ct));
         return items.AsList();
     }

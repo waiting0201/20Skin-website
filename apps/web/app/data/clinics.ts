@@ -9,6 +9,7 @@
 // 直接從那裡取值以確保逐字一致（docs/03-seo-geo.md §4③：NAP 不一致會降低 AI
 // 對品牌實體的確信度）。navigation.ts 是唯讀檔案，這裡只讀取不改寫。
 import { getClinicNap, telHref } from '~/data/navigation'
+import { safeUrl } from '~/utils/safeUrl'
 
 export type ClinicSlug = 'siji' | 'erlin'
 export type TreatmentCategorySlug = 'laser' | 'microneedle' | 'photoelectric' | 'skincare'
@@ -295,10 +296,10 @@ function toClinic(faqs: ContentRecord[], nap: Awaited<ReturnType<typeof getClini
     jsonLdDescription: record.summary ?? '',
     medicalSpecialty: look.medicalSpecialty,
     facebookUrl: look.facebookUrl,
-    lineUrl: (f.lineUrl as string) || undefined,
-    mapUrl: (f.mapUrl as string) || undefined,
+    lineUrl: safeUrl(f.lineUrl) || undefined,
+    mapUrl: safeUrl(f.mapUrl) || undefined,
     mapEmbedUrl: mapEmbedUrlOf((f.address as string) ?? ''),
-    mapLinkUrl: (f.mapUrl as string) || mapLinkUrlOf((f.address as string) ?? ''),
+    mapLinkUrl: safeUrl(f.mapUrl) || mapLinkUrlOf((f.address as string) ?? ''),
     facebookLabel: look.facebookLabel,
     latitude: (f.latitude as number) || undefined,
     longitude: (f.longitude as number) || undefined,

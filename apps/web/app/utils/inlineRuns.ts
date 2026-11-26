@@ -53,7 +53,7 @@ export function safeHref(v: unknown): { href: string, external: boolean } | null
   // 舊 blog 一篇文章（pico-laser-remove-the-spot-once）的連結網址填成了一段標題文字（`Mail【皮秒雷射】…`），
   // 匯入時被當成相對路徑解成 `/Mail【…】`，打開是 404。連結拿掉、段落文字照留。
   if (/^\/Mail(%E3%80%90|【)/i.test(s)) return null
-  if (/^\/(?!\/)/.test(s) || s.startsWith('#')) return { href: s, external: false }
+  if (/^\/(?![/\\])/.test(s) || s.startsWith('#')) return { href: s, external: false }
   if (/^(mailto|tel):./i.test(s)) return { href: s, external: false }
   if (!/^https?:\/\/[^/]/i.test(s)) return null
   try {

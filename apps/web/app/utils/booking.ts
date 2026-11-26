@@ -6,7 +6,8 @@
 // ⚠️ 設定在 app.vue 取得後放進 `useState('site-head')`，這裡同步讀（理由同 usePageHead）。
 //    error.vue 不經過 app.vue 的那一段，讀不到時用預設值。
 import { EXTERNAL } from '~/data/navigation'
+import { safeUrl } from '~/utils/safeUrl'
 
 export function bookingUrl(): string {
-  return useState<{ bookingUrl?: string } | null>('site-head', () => null).value?.bookingUrl || EXTERNAL.booking
+  return safeUrl(useState<{ bookingUrl?: string } | null>('site-head', () => null).value?.bookingUrl) || EXTERNAL.booking
 }

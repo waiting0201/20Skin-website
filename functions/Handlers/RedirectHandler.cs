@@ -121,6 +121,7 @@ public sealed class RedirectHandler(Skin20DbContext db, ISqlConnectionFactory sq
         if (body.ToContentItemId is int targetId && !await reads.ContentItemExistsAsync(targetId, ct))
             throw AppException.NotFound("目標內容");
 
+        EnsureSafeTarget(toPath, body.StatusCode);
         await EnsureNoRedirectLoopAsync(fromPath, toPath, excludeId: null, ct);
 
         if (await reads.FromPathExistsAsync(fromPath, excludeId: null, ct))
@@ -162,6 +163,7 @@ public sealed class RedirectHandler(Skin20DbContext db, ISqlConnectionFactory sq
         if (body.ToContentItemId is int targetId && !await reads.ContentItemExistsAsync(targetId, ct))
             throw AppException.NotFound("目標內容");
 
+        EnsureSafeTarget(toPath, body.StatusCode);
         await EnsureNoRedirectLoopAsync(fromPath, toPath, excludeId: entity.Id, ct);
 
         if (!string.Equals(fromPath, entity.FromPath, StringComparison.Ordinal)
@@ -576,5 +578,18 @@ public sealed class RedirectHandler(Skin20DbContext db, ISqlConnectionFactory sq
         }
 
         return rows;
+    }
+
+    /// <summary>
+    /// 🔴 301 的目標只收站內路徑或 http(s) 網址（2026-11-26 上線前稽核）。
+    /// <c>//evil.com</c>、<c>/\evil.com</c> 會被瀏覽器當成站外，等於把 20skin.tw 變成開放轉址。
+    /// </summary>
+    private static void EnsureSafeTarget(string toPath, int? statusCode = null)
+    {
+        if (statusCode is int code && code is not (301 or 302 or 307 or 308))
+            throw AppException.BadRequest(ErrorCodes.ValidationFormat, "轉址狀態碼只能是 301、302、307 或 308。");
+        if (!SafeUrl.IsSitePath(toPath) && !SafeUrl.IsHttp(toPath))
+            throw AppException.BadRequest(
+                ErrorCodes.ValidationFormat, "轉址目標要以 / 開頭（站內），或是 https:// 開頭的完整網址。");
     }
 }

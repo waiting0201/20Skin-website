@@ -39,6 +39,8 @@ public sealed class SearchHandler(
     /// <para>⚠️ 關鍵字空白時回空陣列，不是回全站 —— 那會變成一個任何人都打得到的
     /// 「把資料庫拉出來」開關。</para>
     /// </summary>
+    private const int MaxKeywordLength = 50;
+
     public async Task<IActionResult> SearchAsync(HttpRequest req)
     {
         var keyword = req.Query["q"].ToString().Trim();
@@ -47,6 +49,9 @@ public sealed class SearchHandler(
             CacheControl.NoStore(httpContextAccessor.HttpContext?.Response);
             return new OkObjectResult(ApiResponse.Ok(Array.Empty<object>()));
         }
+
+        // ⚠️ 關鍵字截在 50 字：再長的 LIKE 樣式不會多找到東西，只是讓每一列比對更貴。
+        if (keyword.Length > MaxKeywordLength) keyword = keyword[..MaxKeywordLength];
 
         var hits = await content.SearchAsync(keyword);
 

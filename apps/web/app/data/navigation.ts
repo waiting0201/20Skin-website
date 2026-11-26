@@ -26,6 +26,7 @@ export const EXTERNAL = {
 
 import { UNIT, loadUnit } from './_content'
 import { LEGAL_SLUGS } from './pages'
+import { safeUrl } from '~/utils/safeUrl'
 
 interface MenuNode {
   label: string
@@ -39,7 +40,7 @@ interface MenuNode {
 
 const toNavItem = (node: MenuNode): NavItem => ({
   label: node.label,
-  href: node.url ?? '#',
+  href: safeUrl(node.url) || '#',
   ...(node.external ? { external: true } : {}),
   ...(node.children.length ? { children: node.children.map(toNavItem) } : {}),
 })
@@ -135,7 +136,7 @@ export async function getClinicNap() {
     phoneHref: telHref((c.fields.phone as string) ?? ''),
     address: (c.fields.address as string) ?? '',
     // 據點自填的 Google 地圖網址（沒填就由呼叫端用地址推導，見 clinics.ts 的 mapLinkUrlOf）。
-    mapUrl: (c.fields.mapUrl as string) ?? '',
+    mapUrl: safeUrl(c.fields.mapUrl),
     hours: hoursSummary((c.fields.businessHours ?? []) as BusinessHourRow[]),
   }))
 }
@@ -154,7 +155,7 @@ export async function getClinicLineContacts(): Promise<{ name: string; url: stri
   return clinics
     .slice()
     .sort((a, b) => a.sortOrder - b.sortOrder || a.id - b.id)
-    .map((c) => ({ name: c.title, url: (c.fields.lineUrl as string) ?? '' }))
+    .map((c) => ({ name: c.title, url: safeUrl(c.fields.lineUrl) }))
     .filter((c) => c.url.length > 0)
 }
 

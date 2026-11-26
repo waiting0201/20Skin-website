@@ -83,6 +83,7 @@ public sealed class AccountHandler(Skin20DbContext db, ISqlConnectionFactory sql
             throw AppException.BadRequest(ErrorCodes.ValidationRequired, "roleIds 至少需指定一個角色。");
 
         await EnsureRoleIdsExistAsync(roleIds, ct);
+        await EnsureSuperAdminGuardAsync(req, roleIds, targetUserId: null, ct);
 
         if (body.DoctorId is int doctorId && !await reads.DoctorExistsAsync(doctorId, ct))
             throw AppException.NotFound("醫師");
@@ -148,9 +149,16 @@ public sealed class AccountHandler(Skin20DbContext db, ISqlConnectionFactory sql
             await EnsureRoleIdsExistAsync(roleIds, ct);
         }
 
+        await EnsureSuperAdminGuardAsync(req, roleIds ?? [], userId, ct);
+
+        // 與 DeactivateUserAsync 同一條：把自己停用就再也進不來。
+        if (body.IsActive is false && userId == RequestContext.UserId(req))
+            throw AppException.Conflict(ErrorCodes.ConflictState, "不能停用目前登入的帳號。");
+
         if (body.DoctorId is int doctorId && !await reads.DoctorExistsAsync(doctorId, ct))
             throw AppException.NotFound("醫師");
 
+        var revokeSessions = false;
         entity.DisplayName = body.DisplayName!.Trim();
         entity.NotifyEmail = string.IsNullOrWhiteSpace(body.NotifyEmail) ? null : body.NotifyEmail!.Trim();
         entity.DoctorId = body.DoctorId;
@@ -161,6 +169,7 @@ public sealed class AccountHandler(Skin20DbContext db, ISqlConnectionFactory sql
             // 重新啟用／停用都可能改變既發權杖的有效性，統一在這裡更換 SecurityStamp。
             entity.IsActive = isActive;
             entity.SecurityStamp = Guid.NewGuid().ToString("N");
+            revokeSessions = true;
         }
 
         var strategy = db.Database.CreateExecutionStrategy();
@@ -175,6 +184,7 @@ public sealed class AccountHandler(Skin20DbContext db, ISqlConnectionFactory sql
             }
 
             await db.SaveChangesAsync(ct);
+            if (revokeSessions) await RevokeRefreshTokensAsync(entity.Id, ct);
             await tx.CommitAsync(ct);
         });
 
@@ -189,6 +199,8 @@ public sealed class AccountHandler(Skin20DbContext db, ISqlConnectionFactory sql
         var ct = req.HttpContext.RequestAborted;
         var entity = await db.Users.FindAsync([userId], ct)
             ?? throw AppException.NotFound("帳號");
+
+        await EnsureSuperAdminGuardAsync(req, [], userId, ct);
 
         var body = await req.ReadFromJsonAsync<ResetPasswordRequest>()
             ?? throw AppException.BadRequest(ErrorCodes.ValidationRequired, "缺少請求內容。");
@@ -205,6 +217,9 @@ public sealed class AccountHandler(Skin20DbContext db, ISqlConnectionFactory sql
         entity.UpdatedAt = Clock.UtcNow;
 
         await db.SaveChangesAsync(ct);
+        // 🔴 重設密碼的常見理由就是「帳號被盜」——舊的 refresh token 不撤銷的話，
+        //    對方手上那一顆還能繼續輪替 30 天（2026-11-26 上線前稽核）。
+        await RevokeRefreshTokensAsync(entity.Id, ct);
 
         return new OkObjectResult(ApiResponse.Ok("密碼已重設。這一組就是該帳號的密碼，請直接告知本人。"));
     }
@@ -227,11 +242,14 @@ public sealed class AccountHandler(Skin20DbContext db, ISqlConnectionFactory sql
         var entity = await db.Users.FindAsync(userId)
             ?? throw AppException.NotFound("帳號");
 
+        await EnsureSuperAdminGuardAsync(req, [], userId, req.HttpContext.RequestAborted);
+
         entity.IsActive = false;
         entity.SecurityStamp = Guid.NewGuid().ToString("N"); // 立即讓既發權杖失效
         entity.UpdatedAt = Clock.UtcNow;
 
         await db.SaveChangesAsync();
+        await RevokeRefreshTokensAsync(entity.Id, req.HttpContext.RequestAborted);
 
         return new OkObjectResult(ApiResponse.Ok("停用成功。"));
     }
@@ -262,6 +280,9 @@ public sealed class AccountHandler(Skin20DbContext db, ISqlConnectionFactory sql
         var role = await db.Roles.Include(r => r.RolePermissions).FirstOrDefaultAsync(r => r.Id == roleId, ct)
             ?? throw AppException.NotFound("角色");
 
+        if (role.Code == RoleCodes.SuperAdmin && !RequestContext.IsSuperAdmin(req))
+            throw AppException.Forbidden("只有超級管理員可以調整超級管理員角色的權限。");
+
         var body = await req.ReadFromJsonAsync<UpdateRolePermissionsRequest>()
             ?? throw AppException.BadRequest(ErrorCodes.ValidationRequired, "缺少請求內容。");
 
@@ -290,6 +311,36 @@ public sealed class AccountHandler(Skin20DbContext db, ISqlConnectionFactory sql
         await db.SaveChangesAsync(ct);
 
         return new OkObjectResult(ApiResponse.Ok("角色權限已更新。"));
+    }
+
+    /// <summary>
+    /// 🔴 超級管理員只能由超級管理員指派、修改、停用（2026-11-26 上線前稽核）。
+    /// 在此之前任何拿到 <c>account.manage</c> 的角色都能把自己的 roleIds 加上超級管理員，
+    /// 或重設超級管理員的密碼再登入成他。目前只有超級管理員有這個權限碼，但角色權限是畫面上改得動的。
+    /// </summary>
+    private async Task EnsureSuperAdminGuardAsync(HttpRequest req, int[] roleIds, int? targetUserId, CancellationToken ct)
+    {
+        if (RequestContext.IsSuperAdmin(req)) return;
+
+        var superAdminRoleId = await db.Roles.Where(r => r.Code == RoleCodes.SuperAdmin)
+            .Select(r => (int?)r.Id).FirstOrDefaultAsync(ct);
+        if (superAdminRoleId is null) return;
+
+        if (roleIds.Contains(superAdminRoleId.Value))
+            throw AppException.Forbidden("只有超級管理員可以指派超級管理員角色。");
+
+        if (targetUserId is int uid
+            && await db.UserRoles.AnyAsync(ur => ur.UserId == uid && ur.RoleId == superAdminRoleId.Value, ct))
+            throw AppException.Forbidden("只有超級管理員可以修改超級管理員帳號。");
+    }
+
+    /// <summary>撤銷這位使用者所有還有效的 refresh token（與 AuthHandler 的「重用即全撤」同一個動作）。</summary>
+    private Task RevokeRefreshTokensAsync(int userId, CancellationToken ct)
+    {
+        var now = Clock.UtcNow;
+        return db.RefreshTokens
+            .Where(t => t.UserId == userId && t.RevokedAt == null)
+            .ExecuteUpdateAsync(x => x.SetProperty(t => t.RevokedAt, now), ct);
     }
 
     private async Task EnsureRoleIdsExistAsync(int[] roleIds, CancellationToken ct)

@@ -137,7 +137,8 @@ public interface IBlobStorageService
     /// </para>
     /// <para>找不到指定 blob 時丟 <c>AppException</c>（<c>NOT_FOUND</c>）。</para>
     /// </summary>
-    Task<BlobInspectionResult> InspectAsync(string containerName, string blobPath, CancellationToken ct = default);
+    /// <summary>超過 <paramref name="maxBytes"/> 時不下載，回傳的 <c>Content</c> 是空的、<c>ByteSize</c> 是實際大小。</summary>
+    Task<BlobInspectionResult> InspectAsync(string containerName, string blobPath, long maxBytes, CancellationToken ct = default);
 
     /// <summary>
     /// 驗證通過後，把暫存 blob（SAS 簽發時的隨機檔名）搬到以內容雜湊命名的正式路徑，
@@ -201,21 +202,51 @@ public static class RequestContext
         => [.. req.HttpContext.User.FindAll(Common.TokenClaims.Roles).Select(c => c.Value)];
 
     /// <summary>
-    /// 來源 IP。⚠️ Function App 前面有負載平衡器，要看 <c>X-Forwarded-For</c> 的第一段；
+    /// 來源 IP。Function App 前面有 Azure 的前端，真實位址在 <c>X-Forwarded-For</c> 裡；
     /// 取不到時回 <c>null</c>，由呼叫端決定要不要因此放行（公開端點的頻率限制會略過該次檢查；
     /// 登入的次數限制不受影響 —— 它只看帳號，不看 IP）。
+    /// <para>
+    /// 🔴 **取最後一段，不是第一段**（2026-11-26 上線前稽核）。Azure 前端是把它看到的連線位址
+    /// **附加在尾端**；用戶端自己送的 <c>X-Forwarded-For</c> 會原樣留在前面。取第一段等於讓
+    /// 攻擊者自己決定限流鍵 —— 每個請求換一個值就永遠碰不到 <c>/ai/ask</c>、<c>/contact</c> 的門檻，
+    /// 也能拿別人的 IP 把別人鎖住。
+    /// ⚠️ 若日後在 <c>api.20skin.tw</c> 前面再加一層代理（Cloudflare 之類），最後一段會變成
+    /// 那層代理的位址，這裡要改成「從尾端往前數、跳過信任的代理」。
+    /// </para>
     /// </summary>
     public static string? IpAddress(HttpRequest req)
     {
-        var forwarded = req.Headers["X-Forwarded-For"].FirstOrDefault();
+        var forwarded = string.Join(',', req.Headers["X-Forwarded-For"].ToArray());
         if (!string.IsNullOrWhiteSpace(forwarded))
         {
-            var first = forwarded.Split(',')[0].Trim();
-            // Azure 會帶上連接埠（1.2.3.4:56789），只取位址。
-            var colon = first.LastIndexOf(':');
-            return colon > 0 && first.Count(c => c == ':') == 1 ? first[..colon] : first;
+            var last = forwarded.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                .LastOrDefault();
+            var parsed = ParseIp(last);
+            if (parsed is not null) return parsed;
         }
 
         return req.HttpContext.Connection.RemoteIpAddress?.ToString();
+    }
+
+    /// <summary>
+    /// <c>1.2.3.4</c>、<c>1.2.3.4:56789</c>（Azure 會帶連接埠）、<c>[::1]:443</c>、<c>::1</c> → 正規化的位址字串；
+    /// 不是合法位址就回 <c>null</c>（不讓任意字串變成限流鍵）。
+    /// </summary>
+    internal static string? ParseIp(string? raw)
+    {
+        if (string.IsNullOrWhiteSpace(raw)) return null;
+        var s = raw.Trim();
+
+        if (s.StartsWith('['))
+        {
+            var close = s.IndexOf(']');
+            if (close > 0) s = s[1..close];
+        }
+        else if (s.Count(c => c == ':') == 1)
+        {
+            s = s[..s.IndexOf(':')];
+        }
+
+        return System.Net.IPAddress.TryParse(s, out var ip) ? ip.ToString() : null;
     }
 }

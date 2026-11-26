@@ -69,13 +69,16 @@ public sealed class BlobStorageService(BlobServiceClient blobServiceClient, ILog
     }
 
     public async Task<BlobInspectionResult> InspectAsync(
-        string containerName, string blobPath, CancellationToken ct = default)
+        string containerName, string blobPath, long maxBytes, CancellationToken ct = default)
     {
         var blobClient = blobServiceClient.GetBlobContainerClient(containerName).GetBlobClient(blobPath);
 
         BlobDownloadResult download;
         try
         {
+            var size = (await blobClient.GetPropertiesAsync(cancellationToken: ct).ConfigureAwait(false)).Value.ContentLength;
+            if (size > maxBytes) return new BlobInspectionResult([], size, "", []);
+
             download = await blobClient.DownloadContentAsync(ct).ConfigureAwait(false);
         }
         catch (Azure.RequestFailedException ex) when (ex.Status == 404)
@@ -127,6 +130,16 @@ public sealed class BlobStorageService(BlobServiceClient blobServiceClient, ILog
 
     public async Task DeleteAsync(string containerName, string blobPath, CancellationToken ct = default)
     {
+        // 🔴 最後一道：只刪「上傳暫存」與「正式圖片」兩種形狀（2026-11-26 上線前稽核）。
+        //    blobPath 有一部分來自內容欄位的 JSON（用戶端送的），少了這一道，
+        //    `../system-state/ai-index/…` 這種值會在換圖清檔時被拿去刪。
+        //    形狀不對就只記 log 不刪 —— 最壞是多一個孤兒檔，由 tools/blob-reconcile 對帳。
+        if (!BlobPaths.IsIncoming(blobPath) && !BlobPaths.IsManaged(blobPath))
+        {
+            logger.LogWarning("拒絕刪除形狀不合法的 blob 路徑：{Container}/{BlobPath}", containerName, blobPath);
+            return;
+        }
+
         try
         {
             await blobServiceClient.GetBlobContainerClient(containerName)
