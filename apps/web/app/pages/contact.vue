@@ -7,13 +7,49 @@
 // 院方其實永遠收不到。所以送出結果一律照 API 回的錯誤碼顯示，不吞錯、不假裝成功，
 // 並在錯誤訊息裡給出替代路徑（致電、線上預約）。
 import { getClinicNap, EXTERNAL } from '~/data/navigation'
+import { mapEmbedUrlOf, mapLinkUrlOf } from '~/data/clinics'
 
 const CLINIC_NAP = await getClinicNap()
+
+// 「兩個院區的位置」：一個院區一張地圖，與 /clinics/ 列表頁同一種做法
+// （以地址查詢的免金鑰嵌入，兩院區分屬不同縣市，一張地圖放不下）。
+// 🔴 2026-11-26 前這裡是設計稿的示意畫布（`.contact-map`，只有格線底色），
+//    畫面上是一大片空白。地址取自 CLINIC_NAP，不另外再寫一份。
+const CLINIC_MAPS = CLINIC_NAP.map((c) => ({
+  slug: c.slug,
+  name: c.name,
+  address: c.address,
+  embedUrl: mapEmbedUrlOf(c.address),
+  linkUrl: c.mapUrl || mapLinkUrlOf(c.address),
+}))
+
+// 地圖等捲到附近才掛上 iframe（理由與寫法同 clinics/index.vue：Google 那包程式
+// 不該在首屏跟主圖搶頻寬；畫布有固定高度與底色，晚出現不會造成版面位移）。
+// ⚠️ 不支援 IntersectionObserver 的環境直接載入，不要讓地圖永遠出不來。
+const mapArea = ref<HTMLElement | null>(null)
+const mapVisible = ref(false)
+let mapObserver: IntersectionObserver | null = null
+onMounted(() => {
+  const el = mapArea.value
+  if (!el || typeof IntersectionObserver === 'undefined') {
+    mapVisible.value = true
+    return
+  }
+  mapObserver = new IntersectionObserver((entries) => {
+    if (entries.some((e) => e.isIntersecting)) {
+      mapVisible.value = true
+      mapObserver?.disconnect()
+    }
+  }, { rootMargin: '300px 0px' })
+  mapObserver.observe(el)
+})
+onBeforeUnmount(() => mapObserver?.disconnect())
 
 usePageHead({
   title: '聯絡我們',
   description: '一般問題可先看常見問題，需要預約請用線上系統。表單適合詢問流程與其他非緊急事項。',
-  pageCss: '/assets/pages/18-contact.css',
+  // 地圖畫布沿用據點介紹頁的樣式（那支檔案只有 `.clinic-*` 的選擇器，不會動到這一頁其他區塊）。
+  pageCss: ['/assets/pages/18-contact.css', '/assets/pages/08-clinic-detail.css'],
   path: '/contact/',
   jsonLd: breadcrumbJsonLd([
     { label: '首頁', href: '/' },
@@ -448,7 +484,25 @@ async function handleSubmit() {
         </div>
         <a class="c-sechead__more" href="/clinics/">查看據點資訊 →</a>
       </div>
-      <div class="contact-map" role="img" aria-label="兩院區位置地圖示意，正式站將嵌入 Google 地圖"></div>
+      <div ref="mapArea" class="grid grid--2">
+        <div v-for="clinic in CLINIC_MAPS" :key="clinic.slug">
+          <h3 class="c-heading-bar">{{ clinic.name }}</h3>
+          <div class="clinic-map__canvas">
+            <iframe
+              v-if="mapVisible && clinic.embedUrl"
+              :src="clinic.embedUrl"
+              :title="`${clinic.name}位置地圖`"
+              loading="lazy"
+              referrerpolicy="no-referrer-when-downgrade"
+              allowfullscreen
+            ></iframe>
+          </div>
+          <div class="clinic-map__foot">
+            <p class="clinic-map__label">{{ clinic.address }}</p>
+            <a v-if="clinic.linkUrl" class="btn btn--ghost btn--sm ext" :href="clinic.linkUrl" target="_blank" rel="noopener external">在 Google 地圖開啟 →</a>
+          </div>
+        </div>
+      </div>
     </div>
   </section>
 </template>

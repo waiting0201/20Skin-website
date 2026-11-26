@@ -134,6 +134,8 @@ export async function getClinicNap() {
     phone: (c.fields.phone as string) ?? '',
     phoneHref: telHref((c.fields.phone as string) ?? ''),
     address: (c.fields.address as string) ?? '',
+    // 據點自填的 Google 地圖網址（沒填就由呼叫端用地址推導，見 clinics.ts 的 mapLinkUrlOf）。
+    mapUrl: (c.fields.mapUrl as string) ?? '',
     hours: hoursSummary((c.fields.businessHours ?? []) as BusinessHourRow[]),
   }))
 }
