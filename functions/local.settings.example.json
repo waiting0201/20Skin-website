@@ -42,6 +42,7 @@
     "//alerts": "鎖定事件的告警收件人。⚠️ 未設定時只記 warning，不阻擋鎖定本身。",
     "Alerts__LoginLockoutEmail": "",
     "//smtp": "通知信。⚠️ 寄信失敗不得讓表單提交失敗。",
+    "//smtp_brevo": "供應商＝Brevo：Host=smtp-relay.brevo.com、Port=587、UseSsl=true（587 走 STARTTLS）。UserName 是 Brevo「SMTP & API → SMTP」頁的登入帳號（xxx@smtp-brevo.com，不是註冊用的 email），Password 是同一頁產生的 SMTP key（不是 API key，xkeysib- 開頭的那種填進來會 535 認證失敗）。🔴 不可改用 465：System.Net.Mail 不支援 implicit TLS，會卡到逾時。🔴 FromAddress 必須是 Brevo 已驗證的寄件者／網域，否則 Brevo 照收但不投遞。",
     "Smtp__Host": "",
     "Smtp__Port": "587",
     "Smtp__UserName": "",
