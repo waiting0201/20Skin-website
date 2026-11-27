@@ -38,6 +38,16 @@ export const treatmentUnit: UnitDefinition = {
     },
     { key: 'nameEn', label: '英文名', type: 'text', group: '基本資料' },
     { key: 'subtitle', label: '副標', type: 'text', group: '基本資料' },
+    // 許可證字號 2026-11-27 由「儀器／原廠資訊」的一列獨立出來（Tim 指定：字號只有內容，沒有「項目」可填）。
+    //   前台：療程分類頁每張卡片的名稱下方、療程頁產品圖下方各一行，比照舊站 product0X.php。
+    {
+      key: 'licenseNo',
+      label: '許可證字號',
+      type: 'text',
+      group: '基本資料',
+      maxLength: 100,
+      hint: '例：衛署醫器輸字第021227號。會顯示在療程分類頁的卡片與療程頁的產品圖下方；留空就不顯示。',
+    },
     // 🔴 **適應症與禁忌症 2026-09-18 起不是必填**（Tim 定案，困擾的「症狀描述」同）。
     //    正式資料 27/28 筆的禁忌症是空的（28 項的療程時間／術後照護／禁忌症都還等
     //    醫師撰寫），而必填的檢查跑在上傳與送出**之前** —— 於是那 27 筆連換一張圖
@@ -76,7 +86,7 @@ export const treatmentUnit: UnitDefinition = {
     // ⚠️ 原本是**單行 text**，但實際存的是 `{label,value}[]`（27/28 筆）——
     //    也就是要在一行輸入框裡打出一整個 JSON 陣列。
     { key: 'deviceInfo', label: '儀器／原廠資訊', type: 'structured', group: '療程內容',
-      structured: labelValueSchema('項目', '細節頁「儀器與原廠資訊」那張兩欄表格（廠牌、機型、許可證字號…）。') },
+      structured: labelValueSchema('項目', '細節頁「儀器與原廠資訊」那張兩欄表格（原廠廠牌、機型…）。許可證字號請填在上方「基本資料」。') },
     {
       key: 'facts',
       label: '規格數據列',

@@ -47,8 +47,20 @@ public sealed class Treatment : ContentItem
     /// <summary>禁忌症與注意事項。</summary>
     public string? Contraindications { get; set; }
 
-    /// <summary>儀器／原廠資訊。</summary>
+    /// <summary>儀器／原廠資訊（label／value 陣列：原廠廠牌、機型…）。</summary>
     public string? DeviceInfo { get; set; }
+
+    /// <summary>
+    /// 醫療器材（或藥品）許可證字號，純文字一行，例：<c>衛署醫器輸字第021227號</c>、<c>衛部菌疫輸字第000994號</c>。
+    /// <para>
+    /// 2026-11-27 由 <see cref="DeviceInfo"/> 的「醫療器材許可字號」那一列獨立出來（Tim 指定：
+    /// 字號只有內容、沒有「項目」可填，放在兩欄表格裡等於要院方先打一個標籤）。
+    /// 前台比照舊站 product0X.php，在療程分類頁的卡片與療程頁頁首各顯示一行。
+    /// ⚠️ 尚未重新發布的療程，已發布快照裡的字號仍在 deviceInfo 那一列 —— 前台與
+    /// <c>Indexability</c> 都把那一列當退路，不要拿掉。
+    /// </para>
+    /// </summary>
+    public string? LicenseNo { get; set; }
 
     /// <summary>
     /// 細節頁的規格數據列（區塊 JSON 的 label／value 陣列）：療程時間、恢復期、麻醉方式、建議次數…

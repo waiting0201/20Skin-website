@@ -40,7 +40,7 @@ const tocItems = computed(() => {
   if (treatment.steps?.length) items.push({ href: '#process', label: '療程流程' })
   if (treatment.aftercare?.length) items.push({ href: '#aftercare', label: '術後照護' })
   if (treatment.precautionsList?.length) items.push({ href: '#precautions', label: '禁忌症' })
-  if (treatment.device?.length) items.push({ href: '#device', label: '儀器資訊' })
+  if (treatment.device?.length || treatment.licenseNo) items.push({ href: '#device', label: '儀器資訊' })
   if (treatment.gallery?.length) items.push({ href: '#gallery', label: '圖庫' })
   if (treatment.doctors?.length) items.push({ href: '#doctors', label: '醫師團隊' })
   if (treatment.detailTags?.length) items.push({ href: '#tags', label: '可改善困擾' })
@@ -165,6 +165,8 @@ usePageHead({
           :width="(treatment.cardImage ?? category.image).width"
           :height="(treatment.cardImage ?? category.image).height"
         >
+        <!-- 許可證字號：比照舊站 product0X.php，寫在產品圖下方。 -->
+        <p v-if="treatment.licenseNo" class="tdetail-hero__license">{{ treatment.licenseNo }}</p>
       </div>
     </div>
   </section>
@@ -309,7 +311,9 @@ usePageHead({
         </section>
 
         <!-- -- 儀器／原廠資訊 ------------------------------------------------------ -->
-        <section v-if="treatment.device?.length" class="tdetail-block tdetail-device" id="device">
+        <!-- ⚠️ 字號在頁首已經有一行，這裡仍列一次：只有字號的療程，少了這一區整頁會變成「建置中」，
+             而 API 的收錄判斷（Indexability.HasTreatmentContent）把字號算成內容。 -->
+        <section v-if="treatment.device?.length || treatment.licenseNo" class="tdetail-block tdetail-device" id="device">
           <div class="c-sechead">
             <div class="c-sechead__text">
               <h2>儀器與原廠資訊</h2>
@@ -318,6 +322,7 @@ usePageHead({
           <table class="c-facts">
             <tbody>
               <tr v-for="fact in treatment.device" :key="fact.label"><th>{{ fact.label }}</th><td>{{ fact.value }}</td></tr>
+              <tr v-if="treatment.licenseNo"><th>許可證字號</th><td>{{ treatment.licenseNo }}</td></tr>
             </tbody>
           </table>
         </section>

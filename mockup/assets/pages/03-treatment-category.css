@@ -68,6 +68,12 @@
   letter-spacing: .08em;
   color: var(--brand-600);
 }
+/* 許可證字號：比照舊站 product0X.php，產品名下方一行小字（2026-11-27） */
+.tcat-card__license {
+  font-size: var(--fs-xs);
+  color: var(--ink-50);
+  letter-spacing: .02em;
+}
 .tcat-card__tags { display: flex; flex-wrap: wrap; gap: var(--sp-1) var(--sp-4); }
 .tcat-card__more {
   margin-top: var(--sp-1);

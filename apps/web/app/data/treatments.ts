@@ -159,6 +159,12 @@ export interface Treatment {
   precautionsList?: string[]
   precautionsNote?: string
   device?: TreatmentFact[]
+  /**
+   * 許可證字號（例：衛署醫器輸字第021227號），分類頁卡片與療程頁頁首各一行，比照舊站 product0X.php。
+   * 2026-11-27 起是獨立欄位 `licenseNo`；還沒重新發布的療程，快照裡的字號仍是 deviceInfo 的一列，
+   * 那一列在這裡被拉出來、不再出現在「儀器與原廠資訊」表格裡（見 `licenseOf`）。
+   */
+  licenseNo?: string
   gallery?: TreatmentGalleryItem[]
   doctors?: RelatedDoctor[]
   /** 「此療程可改善的困擾」標籤列 */
@@ -249,6 +255,22 @@ export function bodyBlocksText(blocks: ArticleBodyBlock[]): string {
   }).join(' ').trim()
 }
 
+/** 舊快照裡字號那一列的項目名稱（`tools/legacy-import/import-treatments.mjs` 的 LICENSE_LABEL）。 */
+const LEGACY_LICENSE_LABEL = '醫療器材許可字號'
+
+/**
+ * 字號與「扣掉字號之後」的儀器表。
+ * ⚠️ 有 `licenseNo` 就以它為準；表格裡若還殘留那一列也一併拿掉，免得同一個字號出現兩次、而且可能是兩個值。
+ * ⚠️ 退路的判斷要與 `functions/Common/Indexability.cs` 一致（deviceInfo 有列就算有內容），這裡只是換個地方顯示。
+ */
+function licenseOf(f: ContentRecord['fields']): { licenseNo?: string; device: TreatmentFact[] } {
+  const rows = parseBlocks<TreatmentFact[]>(f.deviceInfo, [])
+  const device = Array.isArray(rows) ? rows.filter((r) => r?.label?.trim() !== LEGACY_LICENSE_LABEL) : []
+  const own = typeof f.licenseNo === 'string' ? f.licenseNo.trim() : ''
+  const legacy = (Array.isArray(rows) ? rows : []).find((r) => r?.label?.trim() === LEGACY_LICENSE_LABEL)?.value?.trim() ?? ''
+  return { licenseNo: own || legacy || undefined, device }
+}
+
 function toTreatment(ctx: TreatmentContext, record: ContentRecord): Treatment {
   const f = record.fields
   const indexable = record.indexable
@@ -258,6 +280,7 @@ function toTreatment(ctx: TreatmentContext, record: ContentRecord): Treatment {
   const precautions = parseBlocks<{ items: string[]; note: string | null } | null>(f.contraindications, null)
   const gallery = (f.images ?? []) as { image: unknown; caption: string | null; sortOrder: number }[]
   const facts = parseBlocks<TreatmentFact[]>(f.facts, [])
+  const { licenseNo, device } = licenseOf(f)
 
   // 「此療程可改善的困擾」是關聯（型別 2），不是一組字串欄位。
   const concernRelations = relationsOf(record, REL.treatmentToConcern)
@@ -286,8 +309,8 @@ function toTreatment(ctx: TreatmentContext, record: ContentRecord): Treatment {
     hasFullContent: [
       facts, indications?.items, mechanismBodyOf(record), mechanism?.paragraphs,
       parseBlocks<unknown[]>(f.steps, []), parseBlocks<unknown[]>(f.aftercare, []),
-      precautions?.items, parseBlocks<unknown[]>(f.deviceInfo, []),
-    ].some((x) => Array.isArray(x) && x.length > 0),
+      precautions?.items, device,
+    ].some((x) => Array.isArray(x) && x.length > 0) || !!licenseNo,
     facts,
     indicationsHeading: indications?.heading ?? undefined,
     indications: indications?.items,
@@ -299,7 +322,8 @@ function toTreatment(ctx: TreatmentContext, record: ContentRecord): Treatment {
     aftercare: parseBlocks<TreatmentAftercareItem[]>(f.aftercare, []),
     precautionsList: precautions?.items,
     precautionsNote: precautions?.note ?? undefined,
-    device: parseBlocks<TreatmentFact[]>(f.deviceInfo, []),
+    device,
+    licenseNo,
     gallery: gallery
       .slice()
       .sort((a, b) => a.sortOrder - b.sortOrder)

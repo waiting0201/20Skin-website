@@ -118,6 +118,8 @@ usePageHead({
           <div class="c-card__body">
             <span class="tcat-card__eng">{{ item.nameEn }}</span>
             <h3 class="c-card__title"><a :href="`/treatments/${category.slug}/${item.slug}/`">{{ item.title }}</a></h3>
+            <!-- 許可證字號：比照舊站 product0X.php，每個項目一行，只寫字號本身（Tim 指定 2026-11-27）。 -->
+            <p v-if="item.licenseNo" class="tcat-card__license">{{ item.licenseNo }}</p>
             <p v-if="item.cardExcerpt" class="c-card__excerpt">{{ item.cardExcerpt }}</p>
             <div v-if="item.cardTags?.length" class="tcat-card__tags">
               <span v-for="tag in item.cardTags" :key="tag" class="c-tag c-tag--outline">{{ tag }}</span>

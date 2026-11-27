@@ -291,7 +291,7 @@ INDEX (`Status`, `SubmittedAt`) —— 審核佇列畫面的主查詢
 
 ### C-1 `Treatments` ＋ `TreatmentImages`
 
-`CategoryTermId` int NOT NULL FK → `Terms`（療程分類）、`NameEn`、`Subtitle`、`Indications`（適應症）、`Mechanism`（原理）、`DurationText`（療程時間）、`SessionsText`（建議次數）、`Aftercare`（術後照護）、`Contraindications`（禁忌症與注意事項）、`DeviceInfo`（儀器／原廠資訊）、**`Steps`（療程流程，區塊 JSON）**、`Cover` 內嵌圖片欄位（§0 決策四）
+`CategoryTermId` int NOT NULL FK → `Terms`（療程分類）、`NameEn`、`Subtitle`、`Indications`（適應症）、`Mechanism`（原理）、`DurationText`（療程時間）、`SessionsText`（建議次數）、`Aftercare`（術後照護）、`Contraindications`（禁忌症與注意事項）、`DeviceInfo`（儀器／原廠資訊：廠牌、機型）、**`LicenseNo`（許可證字號，nvarchar(100)，2026-11-27 由 DeviceInfo 的一列獨立出來）**、**`Steps`（療程流程，區塊 JSON）**、`Cover` 內嵌圖片欄位（§0 決策四）
 
 `TreatmentImages`：`Id`, `TreatmentId` FK, `Image` 內嵌圖片欄位（**NOT NULL**）, `Caption`, `SortOrder`
 

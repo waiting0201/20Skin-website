@@ -131,11 +131,17 @@ public static class Indexability
             || HasItems(fields["steps"])
             || HasItems(fields["aftercare"])
             || HasItems(fields["deviceInfo"])
+            // 許可證字號 2026-11-27 由 deviceInfo 的一列獨立出來；只有字號的療程（正式站 26 筆）
+            // 原本靠 deviceInfo 那一列過關，少了這一行，重新發布之後就整批掉出 sitemap。
+            || HasText(fields["licenseNo"])
             || HasItems(fields["mechanismBlocks"])
             || HasItemsIn(fields["indications"], "items")
             || HasItemsIn(fields["contraindications"], "items")
             || HasItemsIn(fields["mechanism"], "paragraphs");
     }
+
+    private static bool HasText(JsonNode? value) =>
+        value is JsonValue v && v.TryGetValue<string>(out var text) && !string.IsNullOrWhiteSpace(text);
 
     private static bool HasItemsIn(JsonNode? value, string key) =>
         ParseBlocks(value) is JsonObject obj && obj[key] is JsonArray array && array.Count > 0;

@@ -17,6 +17,7 @@ public sealed class TreatmentConfiguration : IEntityTypeConfiguration<Treatment>
         b.Property(x => x.Subtitle).HasMaxLength(200);
         b.Property(x => x.DurationText).HasMaxLength(100);
         b.Property(x => x.SessionsText).HasMaxLength(100);
+        b.Property(x => x.LicenseNo).HasMaxLength(100);
         // Indications／Mechanism／Aftercare／Contraindications／DeviceInfo：真正的長文，nvarchar(max)。
 
         b.HasOne(x => x.Category).WithMany()

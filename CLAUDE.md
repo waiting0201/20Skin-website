@@ -1002,6 +1002,18 @@ A 是**版面裡的裱框輪播**（左右分欄、有邊框），C 是**滿版�
    ⑦ 樣式：`mockup/assets/pages/07-article-detail.css` 加了 `.article-content strong／a`（base.css 把 `a` 設成 inherit、無底線，
       不加的話內文連結讀不出是連結）。顏色走 inline style。
 
+37. **療程的許可證字號是獨立欄位 `Treatments.LicenseNo`**（Tim 指定 2026-11-27：「衛署醫器輸字號後台沒地方改」——
+   字號原本是「儀器／原廠資訊」兩欄表格裡的一列，院方得先填一個「項目」才填得了字號）。
+   後台在「基本資料」一格純文字；前台比照舊站 product0X.php，**分類頁每張卡片的名稱下方、療程頁產品圖下方**各一行，只寫字號本身。
+   ① migration `TreatmentLicenseNo` 把工作副本 deviceInfo 裡「醫療器材許可字號」那一列搬進新欄位（其餘列原樣保留，只剩那一列的變 NULL）。
+      **已發布快照不動** —— 🔴 所以前台 `licenseOf()` 在 `licenseNo` 空著時退回快照 deviceInfo 的那一列，**不要拿掉這條退路**；
+      有 `licenseNo` 時表格裡殘留的那一列也一併不顯示。
+   ② 🔴 **`Indexability.HasTreatmentContent` 要把 `licenseNo` 算成內容**：正式站 26 筆療程原本只靠 deviceInfo 那一列過關，
+      少了這一條，院方一重新發布就整批掉出 sitemap。前台 `hasFullContent` 同一條；療程頁的「儀器與原廠資訊」表格因此仍列字號一次
+      （只有字號的療程，少了那一區整頁會變「建置中」，卻仍被判定可索引）。
+   ③ AiChunker 多一塊字號，舊快照切出來的塊不變，所以 `Version` 沒有加一。
+   ④ `tools/legacy-import/import-treatments.mjs` 改寫 `licenseNo`，**已有值就不動**（院方更正過的字號不可被舊站的值蓋回去，例：Xeomin）。
+
 ## 待客戶或主機商提供
 
 這些拿到之前，相關結論都是估算：

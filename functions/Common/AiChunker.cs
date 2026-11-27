@@ -316,6 +316,12 @@ public static class AiChunker
         yield return HeadedSection(f["facts"], "療程事實一覽", LabelValue);
         yield return HeadedSection(f["deviceInfo"], "儀器資訊", LabelValue);
 
+        // 許可證字號 2026-11-27 由 deviceInfo 的一列獨立出來。舊快照沒有這個鍵（字號還在上一行的
+        // deviceInfo 裡），切出來的塊與先前相同，所以 Version 不必加一；重新發布的那一筆本來就會重切。
+        var licenseNo = Text(f, "licenseNo");
+        if (licenseNo.Length > 0)
+            yield return new Section("儀器資訊", Collapse($"醫療器材許可字號：{licenseNo}"));
+
         yield return HeadedSection(f["steps"], "療程流程", node =>
             Join(Items(node).Select(i => $"{Text(i, "title")}：{Text(i, "desc")}")));
     }

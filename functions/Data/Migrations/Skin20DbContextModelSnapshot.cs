@@ -3017,6 +3017,10 @@ namespace Skin20.Api.Data.Migrations
                     b.Property<string>("Indications")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("LicenseNo")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
                     b.Property<string>("Mechanism")
                         .HasColumnType("nvarchar(max)");
 

@@ -2663,6 +2663,7 @@ components:
         aftercare: { type: [string, 'null'], description: 區塊 JSON，以 JSON 字串送。 }
         contraindications: { type: [string, 'null'], description: 區塊 JSON，以 JSON 字串送。 }
         deviceInfo: { type: [string, 'null'], description: 區塊 JSON，以 JSON 字串送。 }
+        licenseNo: { type: [string, 'null'], maxLength: 100, description: 許可證字號（純文字，例：衛署醫器輸字第021227號）。空字串存成 null。 }
         facts: { type: [string, 'null'], description: 區塊 JSON，以 JSON 字串送。 }
         steps: { type: [string, 'null'], description: 區塊 JSON，以 JSON 字串送。 }
         cover: { $ref: '#/components/schemas/NullableImage' }

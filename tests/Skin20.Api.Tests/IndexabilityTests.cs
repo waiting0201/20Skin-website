@@ -21,6 +21,8 @@ public class IndexabilityTests
     // 沒有摘要也收 —— 正式站 28 筆就是這個形狀：只有適應症與儀器資訊。
     [InlineData("""{"summary":null,"fields":{"indications":"{\"heading\":null,\"items\":[{\"title\":\"x\"}]}"}}""")]
     [InlineData("""{"fields":{"deviceInfo":"[{\"label\":\"許可證\",\"value\":\"x\"}]"}}""")]
+    // 許可證字號 2026-11-27 獨立成一欄 —— 正式站 26 筆重新發布之後就只剩它。
+    [InlineData("""{"fields":{"licenseNo":"衛署醫器輸字第021227號","deviceInfo":null}}""")]
     [InlineData("""{"summary":"","fields":{"facts":[{"label":"x"}]}}""")]
     [InlineData("""{"fields":{"steps":[{"num":1}]}}""")]
     [InlineData("""{"fields":{"aftercare":[{"when":"當天"}]}}""")]
@@ -41,6 +43,7 @@ public class IndexabilityTests
     [InlineData("""{"fields":{"indications":"{\"heading\":\"h\",\"items\":[]}"}}""")]   // 只有標題、沒有項目
     [InlineData("""{"fields":{"mechanism":{"heading":"h","paragraphs":[]}}}""")]
     [InlineData("""{"fields":{"images":[{"caption":"x"}],"nameEn":"X"}}""")]    // 圖庫與名稱不算療程說明
+    [InlineData("""{"fields":{"licenseNo":"  "}}""")]                           // 空白字號不算
     public void 療程每一區都是空的_不收錄(string snapshot)
         => Assert.False(Indexability.IsIndexable(T(ContentType.Treatment), Obj(snapshot)));
 

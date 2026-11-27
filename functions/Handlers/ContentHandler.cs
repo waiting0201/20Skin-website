@@ -1639,6 +1639,7 @@ public sealed class ContentHandler(
         ["aftercare"] = t.Aftercare,
         ["contraindications"] = t.Contraindications,
         ["deviceInfo"] = t.DeviceInfo,
+        ["licenseNo"] = t.LicenseNo,
         ["facts"] = t.Facts,
         ["steps"] = t.Steps,
         ["cover"] = ImageFields(t.Cover),
@@ -1666,6 +1667,13 @@ public sealed class ContentHandler(
         if (f.TryGetProperty("aftercare", out _)) t.Aftercare = JStr(f, "aftercare");
         if (f.TryGetProperty("contraindications", out _)) t.Contraindications = JStr(f, "contraindications");
         if (f.TryGetProperty("deviceInfo", out _)) t.DeviceInfo = JStr(f, "deviceInfo");
+        if (f.TryGetProperty("licenseNo", out _))
+        {
+            var licenseNo = JStr(f, "licenseNo")?.Trim();
+            if (licenseNo is { Length: > 100 })
+                throw AppException.BadRequest(ErrorCodes.ValidationRange, "許可證字號不可超過 100 字。");
+            t.LicenseNo = string.IsNullOrEmpty(licenseNo) ? null : licenseNo;
+        }
         if (f.TryGetProperty("facts", out _)) t.Facts = JStr(f, "facts");
         if (f.TryGetProperty("steps", out _)) t.Steps = JStr(f, "steps");
         if (f.TryGetProperty("cover", out _)) t.Cover = JImage(f, "cover");

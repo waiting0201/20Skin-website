@@ -7,7 +7,7 @@
 // 寫三樣東西，**都是舊站上真的有的**：
 //   ① indications —— 站內細節頁的「小標題 ＋ 段落」直接對應 items 的 title ＋ desc（14 項），
 //      其餘的只有分類頁那行逗號分隔的適應症，就只寫 title、desc 留空。
-//   ② deviceInfo —— **醫療器材許可證字號**，27 項全部照搬。
+//   ② licenseNo —— **醫療器材許可證字號**，27 項全部照搬（2026-11-27 前寫在 deviceInfo 的一列）。
 //      ⚠️ **其中 16 項在舊站上與別項重複** —— `衛署醫器輸字第028717號` 一個號碼掛在
 //      光繞雷射、EMFACE、BTL Embody、高壓氧艙、EMSELLA 五項身上，分屬不同廠商的不同機器。
 //      許可證字號核發給**單一品項**，重複代表至少有一項是錯的。
@@ -43,7 +43,6 @@ const rest = process.argv.slice(2)
 const apiArg = rest.indexOf('--api')
 const BASE = apiArg >= 0 ? rest[apiArg + 1] : 'http://localhost:7077/api/v1'
 const DRY = rest.includes('--dry-run')
-const LICENSE_LABEL = '醫療器材許可字號'
 const REL_TREATMENT_TO_ARTICLE = 3
 
 const { items } = JSON.parse(readFileSync(new URL('./treatments.json', import.meta.url), 'utf8'))
@@ -209,21 +208,17 @@ for (const raw of items) {
     }
   }
 
-  // ② 許可證字號。已有的其他列（原廠廠牌、機型）保留，只換這一列的值。
+  // ② 許可證字號。2026-11-27 起是獨立欄位 `licenseNo`（migration TreatmentLicenseNo 把原本
+  //    deviceInfo 裡「醫療器材許可字號」那一列搬了過去），不再寫進 deviceInfo。
+  //    🔴 **已經有值就不動**：院方會在後台更正字號（例：Xeomin 改成「衛部菌疫輸字第000994號」，
+  //    舊站那個字號是錯的），重跑這支腳本不可以把更正蓋回舊站的值。
   if (item.deviceLicense && duplicated.has(item.deviceLicense)) {
     stats.licenseConflicts.push(`${item.slug}　${item.deviceLicense}（與另外 ${licenseCount.get(item.deviceLicense) - 1} 項相同）`)
   }
-  if (item.deviceLicense) {
-    const rows = f.deviceInfo ? JSON.parse(f.deviceInfo) : []
-    const idx = rows.findIndex((r) => r.label === LICENSE_LABEL)
-    const old = idx >= 0 ? rows[idx].value : null
-    if (old !== item.deviceLicense) {
-      if (idx >= 0) rows[idx] = { label: LICENSE_LABEL, value: item.deviceLicense }
-      else rows.push({ label: LICENSE_LABEL, value: item.deviceLicense })
-      body.deviceInfo = JSON.stringify(rows)
-      notes.push(`許可證字號 ${old ? `${old} → ` : ''}${item.deviceLicense}`)
-      stats.device++
-    }
+  if (item.deviceLicense && !(f.licenseNo ?? '').trim()) {
+    body.licenseNo = item.deviceLicense
+    notes.push(`許可證字號 ${item.deviceLicense}`)
+    stats.device++
   }
 
   // ③ 療程 → 文章
