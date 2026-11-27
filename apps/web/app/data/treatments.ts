@@ -261,7 +261,7 @@ const LEGACY_LICENSE_LABEL = '醫療器材許可字號'
 /**
  * 字號與「扣掉字號之後」的儀器表。
  * ⚠️ 有 `licenseNo` 就以它為準；表格裡若還殘留那一列也一併拿掉，免得同一個字號出現兩次、而且可能是兩個值。
- * ⚠️ 退路的判斷要與 `functions/Common/Indexability.cs` 一致（deviceInfo 有列就算有內容），這裡只是換個地方顯示。
+ * ⚠️ 字號**不算療程內容**（與 `Indexability.HasTreatmentContent` 一致）：只有字號的療程頁仍是「建置中」。
  */
 function licenseOf(f: ContentRecord['fields']): { licenseNo?: string; device: TreatmentFact[] } {
   const rows = parseBlocks<TreatmentFact[]>(f.deviceInfo, [])
@@ -310,7 +310,7 @@ function toTreatment(ctx: TreatmentContext, record: ContentRecord): Treatment {
       facts, indications?.items, mechanismBodyOf(record), mechanism?.paragraphs,
       parseBlocks<unknown[]>(f.steps, []), parseBlocks<unknown[]>(f.aftercare, []),
       precautions?.items, device,
-    ].some((x) => Array.isArray(x) && x.length > 0) || !!licenseNo,
+    ].some((x) => Array.isArray(x) && x.length > 0),
     facts,
     indicationsHeading: indications?.heading ?? undefined,
     indications: indications?.items,

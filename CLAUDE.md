@@ -1008,9 +1008,9 @@ A 是**版面裡的裱框輪播**（左右分欄、有邊框），C 是**滿版�
    ① migration `TreatmentLicenseNo` 把工作副本 deviceInfo 裡「醫療器材許可字號」那一列搬進新欄位（其餘列原樣保留，只剩那一列的變 NULL）。
       **已發布快照不動** —— 🔴 所以前台 `licenseOf()` 在 `licenseNo` 空著時退回快照 deviceInfo 的那一列，**不要拿掉這條退路**；
       有 `licenseNo` 時表格裡殘留的那一列也一併不顯示。
-   ② 🔴 **`Indexability.HasTreatmentContent` 要把 `licenseNo` 算成內容**：正式站 26 筆療程原本只靠 deviceInfo 那一列過關，
-      少了這一條，院方一重新發布就整批掉出 sitemap。前台 `hasFullContent` 同一條；療程頁的「儀器與原廠資訊」表格因此仍列字號一次
-      （只有字號的療程，少了那一區整頁會變「建置中」，卻仍被判定可索引）。
+   ② **字號只在那兩處，「儀器與原廠資訊」表格不列**（Tim 指定同日）；也**不算療程內容**（`Indexability.HasTreatmentContent`、前台 `hasFullContent`）——
+      一個字號不是療程說明。正式站 29 筆每一筆都另有適應症等內容（2026-11-27 實查），沒有任何一筆因此掉出 sitemap。
+      ⚠️ 只有字號的療程頁會是「建置中」配頁首一行字號，那是對的。
    ③ AiChunker 多一塊字號，舊快照切出來的塊不變，所以 `Version` 沒有加一。
    ④ `tools/legacy-import/import-treatments.mjs` 改寫 `licenseNo`，**已有值就不動**（院方更正過的字號不可被舊站的值蓋回去，例：Xeomin）。
 
