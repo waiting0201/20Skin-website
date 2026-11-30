@@ -76,7 +76,7 @@ function highlight(text: string): string {
 
 /** 顯示用的路徑（mockup 的 search-result__path 長這樣）。 */
 function displayPath(url: string): string {
-  return `20skin.tw${url}`
+  return `www.20skin.tw${url}`
 }
 
 /**

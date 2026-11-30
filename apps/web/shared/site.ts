@@ -9,4 +9,8 @@
  *    Search Console 會整份忽略。不論請求從哪個網域進來（測試網域、切 DNS 前後），
  *    搜尋引擎該收的都是這個網域。
  */
-export const SITE_ORIGIN = 'https://20skin.tw'
+//
+// ⚠️ **2026-11-30 起是 www**（Tim 選定）。根網域 `20skin.tw` 由 GoDaddy 301 轉到 www（保留路徑），
+//    因為 GoDaddy 的根網域掛不上 SWA（不能設 CNAME／ALIAS）。canonical 指向一個會再轉址的網址，
+//    等於整份 sitemap 都是轉址網址 —— 所以標準網址跟著實際對外的那一個走。
+export const SITE_ORIGIN = 'https://www.20skin.tw'

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { SITE_ORIGIN } from '#shared/site'
 // 模板 10 —— 困擾細節（mockup/02-concern-detail.html）
 //
 // 8 個困擾共用這一支動態路由。目前只有 acne（痘痘・粉刺）在 mockup 裡有完整內文，
@@ -42,7 +43,7 @@ const jsonLdBlocks = computed(() => {
     medicalCondition.possibleTreatment = concern!.detail.treatments.map((t) => ({
       '@type': 'MedicalTherapy',
       name: t.name,
-      url: `https://20skin.tw${t.href}`,
+      url: `${SITE_ORIGIN}${t.href}`,
     }))
   }
 

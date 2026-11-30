@@ -494,7 +494,7 @@ public static class SeedData
         Add("seo.robotsTxt",
             "# ⚠️ 不封鎖 AI 爬蟲（GPTBot／ClaudeBot／PerplexityBot…）——\n"
             + "#    讀得到內容是 GEO 策略的先決條件。\n"
-            + "\nUser-agent: *\nAllow: /\nDisallow: /search/\n\nSitemap: https://20skin.tw/sitemap.xml",
+            + "\nUser-agent: *\nAllow: /\nDisallow: /search/\n\nSitemap: https://www.20skin.tw/sitemap.xml",
             SettingValueType.Text);
 
         // 🔴 AI FAQ 的啟用開關**預設關閉**（docs/04 §4）：Phase 1 只交付介面，

@@ -2012,7 +2012,7 @@ namespace Skin20.Api.Data.Migrations
                         new
                         {
                             SettingKey = "seo.robotsTxt",
-                            SettingValue = "# ⚠️ 不封鎖 AI 爬蟲（GPTBot／ClaudeBot／PerplexityBot…）——\n#    讀得到內容是 GEO 策略的先決條件。\n\nUser-agent: *\nAllow: /\nDisallow: /search/\n\nSitemap: https://20skin.tw/sitemap.xml",
+                            SettingValue = "# ⚠️ 不封鎖 AI 爬蟲（GPTBot／ClaudeBot／PerplexityBot…）——\n#    讀得到內容是 GEO 策略的先決條件。\n\nUser-agent: *\nAllow: /\nDisallow: /search/\n\nSitemap: https://www.20skin.tw/sitemap.xml",
                             UpdatedAt = new DateTime(2026, 9, 11, 0, 0, 0, 0, DateTimeKind.Utc),
                             ValueType = (byte)1
                         },

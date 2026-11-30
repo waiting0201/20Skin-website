@@ -31,7 +31,7 @@ var publicDir = Environment.GetEnvironmentVariable("SKIN20_EXPORT_PUBLIC")
     ?? Path.Combine(Path.GetDirectoryName(outDir.TrimEnd('/', '\\')) ?? ".", "public");
 
 // 網址一律絕對（sitemap 協定要求）。
-var origin = (Environment.GetEnvironmentVariable("SKIN20_SITE_ORIGIN") ?? "https://20skin.tw").TrimEnd('/');
+var origin = (Environment.GetEnvironmentVariable("SKIN20_SITE_ORIGIN") ?? "https://www.20skin.tw").TrimEnd('/');
 
 Directory.CreateDirectory(outDir);
 

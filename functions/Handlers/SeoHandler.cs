@@ -73,7 +73,7 @@ public sealed class SeoHandler(
         return Uri.TryCreate(raw, UriKind.Absolute, out var uri)
                && (uri.Scheme == Uri.UriSchemeHttps || uri.Scheme == Uri.UriSchemeHttp)
             ? raw
-            : "https://20skin.tw";
+            : "https://www.20skin.tw";
     }
 
     /// <summary>

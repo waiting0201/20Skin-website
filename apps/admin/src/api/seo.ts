@@ -61,7 +61,7 @@ Disallow: /search/
 # AI 爬蟲：本站刻意放行——讀得到內容是 GEO 策略的先決條件。
 # 不要在這裡加 Disallow 擋 GPTBot／ClaudeBot／PerplexityBot 等。
 
-Sitemap: https://20skin.tw/sitemap.xml
+Sitemap: https://www.20skin.tw/sitemap.xml
 `
 
 

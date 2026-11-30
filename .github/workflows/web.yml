@@ -20,7 +20,7 @@
 #            ⚠️ 只需要這一個。2026-09-16 起這條工作流**完全不碰資料庫** ——
 #            SKIN20_EXPORT_SQL 與 OIDC 那三個（AZURE_CLIENT_ID／TENANT／SUBSCRIPTION）
 #            都不再使用，它們是給 api.yml 的遷移步驟用的。
-#   vars:    SITE_URL=https://20skin.tw（smoke test 用）
+#   vars:    SITE_URL=https://www.20skin.tw（smoke test 用）
 #            API_BASE_URL（前台每一個請求都打它，烤進產物）
 #            RECAPTCHA_SITE_KEY（公開值；少了它前台送出表單會被後端擋下，docs/10 §5.1）
 name: web

@@ -960,7 +960,10 @@ A 是**版面裡的裱框輪播**（左右分欄、有邊框），C 是**滿版�
       （`BOT_CHECK_FAILED`）。那支腳本已刪除。**任何「部署後對正式環境跑一支要登入的腳本」的計畫都會撞到同一件事**；
       要寫正式資料只有兩條路：後台畫面，或 migration。
    ⚠️ 正式站實際打的 API 是 **`https://func-20skin-web-api-prod.azurewebsites.net/api/v1`**（GitHub 變數 `API_BASE_URL`），
-      不是 `api.20skin.tw` —— 那個主機名稱 DNS 還沒切、解析不到（2026-11-13 實查）。站台網域目前是 `20skin.4webdemo.com`。
+      不是 `api.20skin.tw` —— 那個主機名稱 DNS 還沒切、解析不到（2026-11-13 實查）。
+      🔴 **2026-11-30 正式網域上線，標準網址是 `https://www.20skin.tw`（不是根網域）**：DNS 在 GoDaddy，根網域掛不上 SWA（不能設 CNAME／ALIAS），
+      所以 `www` CNAME 到 SWA、`20skin.tw` 301 到 www（保留路徑）。canonical／sitemap／robots 一律 www（`shared/site.ts` 的 `SITE_ORIGIN`、migration `RobotsSitemapWww`）。
+      **不要改回根網域** —— canonical 指向一個會再轉址的網址，整份 sitemap 就都是轉址網址。
    ⚠️ CI 是先遷移後部署：遷移跑完、新前台還沒上去的那幾分鐘，選單那一項已指向 `/dental/`，舊前台會回 404。
    ⚠️ **待院方確認**：主治項目的四個分組名稱與頁首那句介紹是設計時加的（舊站只有一串十項）；
       門診時段照舊站那張被塗改過的時段圖（一晚、三午、五晚、六早）。週二早上原本也列了，院方 2026-11-17 更正沒有（migration `DentalNoTuesdayMorning`）。

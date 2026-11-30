@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { SITE_ORIGIN } from '#shared/site'
 // 模板 12 —— 臻美分享／文章內頁（mockup/07-article-detail.html）
 //
 // 路由衝突處理見 app/pages/blog/[category]/index.vue 檔頭的說明；這一頁
@@ -55,7 +56,7 @@ const displayDateText = formatDisplayDate(article.displayDate)
 const dateModifiedText = article.dateModified ? formatDisplayDate(article.dateModified) : null
 const reviewedOnText = article.reviewedOn ? formatDisplayDate(article.reviewedOn) : null
 
-const ORIGIN = 'https://20skin.tw'
+const ORIGIN = SITE_ORIGIN
 
 // 分享列。網址用正式網域組，不讀 window.location —— SSR 當下就要有，而且不該把
 // 預覽網域（*.azurestaticapps.net）分享出去。
