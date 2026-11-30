@@ -1790,7 +1790,14 @@ navigationFallback，那 7 條實際上永遠走設定檔，資料庫只是備�
 - [ ] **`api.20skin.tw` 綁到 Function App**（DNS 加 CNAME ＋ Azure 加自訂網域 ＋ 簽憑證）
       ＋ **用該位址重建前台與後台**（測試期指的是 `func-20skin-web-api-prod.azurewebsites.net`）
       ＋ **CORS 加上正式前台來源** —— 🔴 三件缺一，切 DNS 當天表單與後台就同時停擺
-- [ ] **reCAPTCHA 後台的網域清單加上正式網域**（測試網域 `20skin.4webdemo.com` 已驗證可用）
+- [x] ~~**reCAPTCHA 後台的網域清單加上正式網域**~~ —— ✅ 2026-11-30 在 `www.20skin.tw` 用真的瀏覽器取 token 打 `/ai/ask`，200
+- [x] **正式網域上線（2026-11-30）**：標準網址 `https://www.20skin.tw`（CLAUDE.md 決策 34 末段）。
+      `www` CNAME → SWA；API／Storage 的 CORS 兩個網域都放行；AI 爬蟲 UA 全 200；
+      canonical／sitemap／robots 已是 www（`SITE_ORIGIN`、migration `RobotsSitemapWww`）；GitHub 變數 `SITE_URL` 已改。
+      Search Console 已驗證（`server/routes/google3a4cb9cefccfec08.html.ts`，**不要刪**）。
+- [ ] 🔴 **根網域 `20skin.tw` 的 301 仍掛在舊主機的 Apache 上**（`162.241.224.41`，保留路徑與 query，2026-11-30 實測）——
+      要改成 GoDaddy「轉寄」（301、保留路徑）之後舊主機才能退租，否則退租當天根網域整個打不開
+- [ ] HSTS：正式站回 `max-age=31536000; includeSubDomains`，所有 `*.20skin.tw` 子網域都會被強制 HTTPS，確認 `booking.20skin.tw` 等都有憑證
 - [ ] **SMTP 設定**（`Smtp__Host`／`Smtp__FromAddress`…）與 `contact.recipientEmail` —— 🔴 **2026-09-15 以 `az` 確認：`Smtp__*` 一個鍵都沒有**。表單就算通過驗證也不會寄出任何通知信，只會在 log 留 warning
 - [x] ~~**`GITHUB_REPO` 與 `GITHUB_DISPATCH_TOKEN` 設進 Function App**~~
       🔴 **2026-09-16：這一條連同整套機制刪除了，不是完成而是不再需要。**
