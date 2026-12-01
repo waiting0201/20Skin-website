@@ -20,7 +20,15 @@ const [FOOTER_COLUMNS, CLINIC_NAP, LEGAL_LINKS, SITE] = await Promise.all([
 const SOCIAL_LINKS = SITE.socialLinks
   .map((s) => ({ ...s, url: safeUrl(s.url) }))
   .filter((s) => s.url)
-  .map((s) => ({ ...s, icon: socialIcon(s.url) }))
+  .map((s) => ({ ...s, icon: socialIcon(s.url), name: socialName(s.label) }))
+
+// 頁尾的社群連結帶名稱（2026-12-01）：四季診所與集團各有一個 Facebook，
+// 只有圖示的話是兩顆一模一樣的 f。平台由圖示表示，所以名稱去掉平台字樣
+// （「四季診所 Facebook」→「四季診所」）；去掉之後是空的就保留原標籤。
+function socialName(label: string): string {
+  const stripped = label.replace(/\s*(facebook|instagram|youtube|line|fb|ig)\s*/gi, ' ').trim()
+  return stripped || label
+}
 
 // ⚠️ 退路不帶年份：寫死年份的版權列會在跨年那一刻變成錯的，而那一行只有在
 //    「API 連不上」時才會出現 —— 正常情況下顯示的是後台那一欄的值。
@@ -38,7 +46,7 @@ const COPYRIGHT = SITE.footerCopyright || `© ${new Date().getFullYear()} 20SKIN
             <span>20SKIN 美醫集團</span>
           </div>
           <p class="c-footer__desc">以新中式美學為理念的皮膚科專科醫療團隊，旗下四季診所與二林四季皮膚科。</p>
-          <div v-if="SOCIAL_LINKS.length" class="c-social">
+          <div v-if="SOCIAL_LINKS.length" class="c-social c-social--labeled">
             <a
               v-for="social in SOCIAL_LINKS"
               :key="social.url"
@@ -50,6 +58,7 @@ const COPYRIGHT = SITE.footerCopyright || `© ${new Date().getFullYear()} 20SKIN
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <path :fill-rule="social.icon.fillRule" :d="social.icon.path"/>
               </svg>
+              <span class="c-social__label">{{ social.name }}</span>
             </a>
           </div>
         </div>

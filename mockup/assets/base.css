@@ -1328,6 +1328,21 @@ body:has(.c-header.is-open) .c-chat { opacity: 0; pointer-events: none; }
 }
 .c-social a:hover { background: rgba(255,255,255,.1); border-color: rgba(255,255,255,.6); }
 .c-social svg { width: 16px; height: 16px; fill: #fff; }
+/* 帶名稱的版本（前台頁尾，2026-12-01）：同一個平台有兩個帳號時（四季診所／集團各一個
+   Facebook），只有圖示的話是兩顆一模一樣的 f，看不出差別。圖示表示平台、文字表示是誰的帳號。
+   ⚠️ 名稱由 SiteFooter.vue 從後台填的標籤去掉平台名得出，這裡只管樣式。 */
+.c-social--labeled { flex-wrap: wrap; gap: var(--sp-2); }
+.c-social--labeled a {
+  width: auto; height: 34px;
+  padding-inline: 10px 14px;
+  gap: 6px;
+  border-radius: 17px;
+  font-size: var(--fs-sm);
+  color: rgba(255,255,255,.88);
+  white-space: nowrap;
+}
+.c-social--labeled a:hover { color: #fff; }
+.c-social__label { line-height: 1; }
 
 /* 版權列與法務連結：原本是 13px ＋ 白色 55% 不透明度，在墨藍底上對比約
    4.8:1，剛好卡在 AA 邊緣，實際看起來是灰糊的一行。改為 14px ＋ 白色 82%
