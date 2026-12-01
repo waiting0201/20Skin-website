@@ -16,6 +16,7 @@ public sealed class ClinicConfiguration : IEntityTypeConfiguration<Clinic>
         b.Property(x => x.Address).HasMaxLength(300).IsRequired();
         b.Property(x => x.Phone).HasMaxLength(30).IsRequired();
         b.Property(x => x.LineUrl).HasMaxLength(300);
+        b.Property(x => x.BookingUrl).HasMaxLength(300);
         b.Property(x => x.Latitude).HasColumnType("decimal(9,6)").IsRequired();
         b.Property(x => x.Longitude).HasColumnType("decimal(9,6)").IsRequired();
         b.Property(x => x.MapUrl).HasMaxLength(500);

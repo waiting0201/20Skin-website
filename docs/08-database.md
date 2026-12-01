@@ -384,7 +384,7 @@ INDEX (`Status`, `SubmittedAt`) —— 審核佇列畫面的主查詢
 
 ### C-7 `Clinics` ＋ `ClinicBusinessHours` ＋ `ClinicPhotos`
 
-`Clinics`：`Address`、`Phone`、`LineUrl`、`Latitude` decimal(9,6)、`Longitude` decimal(9,6)、`MapUrl`、`TransportInfo`（交通與停車）、`Intro`
+`Clinics`：`Address`、`Phone`、`LineUrl`、`BookingUrl`（這個院區的預約系統網址，2026-12-01）、`Latitude` decimal(9,6)、`Longitude` decimal(9,6)、`MapUrl`、`TransportInfo`（交通與停車）、`Intro`
 
 座標用 `decimal(9,6)` 而非嵌入的地圖 iframe —— `LocalBusiness` schema 需要 `geo`，這是據點頁作為地區 SEO 主要落地頁（[06](06-page-inventory.md) §1）的必要輸出。
 

@@ -93,6 +93,10 @@ export interface Clinic {
    *  ⚠️ 每個院區其實有兩組（門診諮詢／自費美容諮詢），資料表只有一欄，
    *  這裡是門診諮詢那組；另一組記在 tools/legacy-import/contact.json。 */
   lineUrl?: string
+  /** 這個院區的線上預約網址（2026-12-01，CLAUDE.md 決策 38）。兩個院區用不同的預約系統。
+   *  🔴 沒填就**不顯示**這個院區的預約按鈕 —— 不要退回另一個院區或任何寫死的網址，
+   *  那會把病人送進錯的院區的預約系統。 */
+  bookingUrl?: string
   /** 院方自訂的「在 Google 地圖開啟」目的地（分享短網址或地標網址）。
    *  沒填就由地址推導，見 mapLinkUrl。舊站的地圖是一張手繪 png，沒有網址可抄。 */
   mapUrl?: string
@@ -297,6 +301,7 @@ function toClinic(faqs: ContentRecord[], nap: Awaited<ReturnType<typeof getClini
     medicalSpecialty: look.medicalSpecialty,
     facebookUrl: look.facebookUrl,
     lineUrl: safeUrl(f.lineUrl) || undefined,
+    bookingUrl: safeUrl(f.bookingUrl) || undefined,
     mapUrl: safeUrl(f.mapUrl) || undefined,
     mapEmbedUrl: mapEmbedUrlOf((f.address as string) ?? ''),
     mapLinkUrl: safeUrl(f.mapUrl) || mapLinkUrlOf((f.address as string) ?? ''),

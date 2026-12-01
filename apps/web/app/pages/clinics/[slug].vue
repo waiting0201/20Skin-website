@@ -184,8 +184,9 @@ onMounted(() => {
           </span>
         </div>
 
-        <div class="clinic-hero__cta">
-          <a class="btn btn--primary ext" :href="bookingUrl()" target="_blank" rel="noopener external">立即預約</a>
+        <!-- 預約連結跟著院區走（決策 38）；沒填就不顯示，不退回另一個院區的網址。 -->
+        <div v-if="clinic.bookingUrl" class="clinic-hero__cta">
+          <a class="btn btn--primary ext" :href="clinic.bookingUrl" target="_blank" rel="noopener external">立即預約</a>
         </div>
       </div>
 
@@ -528,8 +529,8 @@ onMounted(() => {
       <span class="u-eyebrow">BOOK A CONSULTATION</span>
       <h2>安排你的{{ clinic.name }}門診</h2>
       <p>歡迎線上預約，我們會盡快回覆您的看診需求。</p>
-      <div class="clinic-cta__actions">
-        <a class="btn btn--primary ext" :href="bookingUrl()" target="_blank" rel="noopener external">立即預約</a>
+      <div v-if="clinic.bookingUrl" class="clinic-cta__actions">
+        <a class="btn btn--primary ext" :href="clinic.bookingUrl" target="_blank" rel="noopener external">立即預約</a>
       </div>
     </div>
   </section>

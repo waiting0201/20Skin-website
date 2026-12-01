@@ -1017,6 +1017,18 @@ A 是**版面裡的裱框輪播**（左右分欄、有邊框），C 是**滿版�
    ③ AiChunker 多一塊字號，舊快照切出來的塊不變，所以 `Version` 沒有加一。
    ④ `tools/legacy-import/import-treatments.mjs` 改寫 `licenseNo`，**已有值就不動**（院方更正過的字號不可被舊站的值蓋回去，例：Xeomin）。
 
+38. **預約網址跟著據點走，兩個院區各一個**（Tim 定案 2026-12-01）。四季診所＝pinmed（`dashboard.pinmed.co/…/home`），
+   二林四季＝`booking.20skin.tw/login`。存在 `Clinics.BookingUrl`（後台「據點 → 預約連結」），migration `ClinicBookingUrl`
+   連同已發布快照一起寫入。**翻掉 2026-11-13「全站只有一個預約網址」**（`utils/booking.ts` 的舊 `bookingUrl()`）。
+   ① **有院區脈絡的按鈕連那個院區**：院區頁、據點列表的「預約此院區」、據點列表底部（一院一顆）。
+      🔴 **沒填就不顯示，不退回另一個院區或任何寫死的網址** —— 那會把病人送進錯的預約系統。
+   ② **醫師頁依駐診院區**（`bookingTarget()`）：只駐一院 → 直接連那一院；兩院都有 → `/clinics/`。
+   ③ **其餘「立即預約」一律連站內 `/clinics/`**（`BOOKING_HUB`）：頁首、各頁底部 CTA、聯絡我們。是站內連結，
+      **不帶 `ext`／`target="_blank"`**（`ext` 會加 ↗）。AI 面板的「預約門診」例外仍開新分頁，換頁會清掉對話。
+   ④ **全站設定的「線上預約網址」拿掉**，鍵 `aifaq.handoffBookingUrl` 留在資料庫（同 `site.logoImage`、`aifaq.handoffLineUrl`），
+      **不要把輸入框加回來**。`EXTERNAL.booking` 也已刪除。
+   ⚠️ 主選單種子的「線上預約」那一筆（`booking.20skin.tw/MainMs/Login`）在正式站早已不存在（2026-12-01 實查），沒有動它。
+
 ## 待客戶或主機商提供
 
 這些拿到之前，相關結論都是估算：

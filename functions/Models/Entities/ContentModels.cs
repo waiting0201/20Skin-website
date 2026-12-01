@@ -363,6 +363,12 @@ public sealed class Clinic : ContentItem
     public string Address { get; set; } = string.Empty;
     public string Phone { get; set; } = string.Empty;
     public string? LineUrl { get; set; }
+
+    /// <summary>
+    /// 這個院區的線上預約網址（2026-12-01，CLAUDE.md 決策 38）。兩個院區用的是不同的預約系統，
+    /// 所以跟著據點走，不在全站設定存一份。留空＝前台不顯示這個院區的預約按鈕。
+    /// </summary>
+    public string? BookingUrl { get; set; }
     public decimal Latitude { get; set; }
     public decimal Longitude { get; set; }
     public string? MapUrl { get; set; }

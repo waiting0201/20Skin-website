@@ -458,7 +458,7 @@ async function handleSubmit() {
           <h2>其他入口</h2>
           <p>預約看診、線上購物與據點資訊都有各自的入口，走對地方會比較快。</p>
           <div class="contact-aside__actions">
-            <a class="btn btn--primary btn--block ext" :href="bookingUrl()" target="_blank" rel="noopener external">線上預約看診</a>
+            <a class="btn btn--primary btn--block" :href="BOOKING_HUB">線上預約看診</a>
             <a class="btn btn--line btn--block ext" :href="EXTERNAL.shop" target="_blank" rel="noopener external">線上購物</a>
             <a class="btn btn--ghost btn--block" href="/clinics/">查看據點與時段</a>
           </div>

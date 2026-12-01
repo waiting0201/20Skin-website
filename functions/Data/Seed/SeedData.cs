@@ -404,10 +404,9 @@ public static class SeedData
         AddMain("常見問題", "/faq/", 7);
         AddMain("診所據點", "/clinics/", 8);
 
-        // 🔴 booking.20skin.tw 與 20skinshop.com 在這裡，而且**只在這裡**。
-        //    兩個外部網域在整個 schema 的唯一落點就是這兩筆。它們不進內容表、
-        //    不進 sitemap、不進 301 對照表（CLAUDE.md 決策 4）。
-        //    任何人想在別的表放這兩個網域，就是在把已排除的範圍偷渡回來。
+        // 外部導流連結：不進內容表、不進 sitemap、不進 301 對照表（CLAUDE.md 決策 4）。
+        // ⚠️ 「線上預約」這一筆是初始種子；正式站的選單已經沒有它。預約網址 2026-12-01 起
+        //    存在據點的 Clinics.BookingUrl（兩個院區各一個，決策 38）。
         rows.Add(new MenuItem
         {
             Id = id++, MenuKey = "main", Depth = 1, Label = "線上預約",

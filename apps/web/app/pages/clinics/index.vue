@@ -146,7 +146,8 @@ const faqs = [
 
           <div class="clist-site__actions">
             <a class="btn btn--ghost btn--sm" :href="`/clinics/${clinic.slug}/`">查看診所介紹</a>
-            <a class="btn btn--primary btn--sm ext" :href="bookingUrl()" target="_blank" rel="noopener external">預約此院區</a>
+            <!-- 預約連結跟著院區走（決策 38）；沒填就不顯示，不退回另一個院區的網址。 -->
+            <a v-if="clinic.bookingUrl" class="btn btn--primary btn--sm ext" :href="clinic.bookingUrl" target="_blank" rel="noopener external">預約此院區</a>
           </div>
         </article>
       </div>
@@ -279,10 +280,13 @@ const faqs = [
       <div class="clist-cta__text">
         <span class="u-eyebrow">BOOK A CONSULTATION</span>
         <h2>選好院區，就可以預約了</h2>
-        <p>預約時可同時指定院區與醫師。若不確定該掛哪一科，也可先預約後由門診協助分流。</p>
+        <p>兩個院區各有自己的預約系統，請選擇要前往的院區。若不確定該掛哪一科，也可先預約後由門診協助分流。</p>
       </div>
       <div class="clist-cta__actions">
-        <a class="btn btn--primary ext" :href="bookingUrl()" target="_blank" rel="noopener external">立即預約</a>
+        <!-- 這一頁就是全站「立即預約」的落點（BOOKING_HUB），所以這裡一個院區一顆按鈕，不再連回自己。 -->
+        <template v-for="clinic in CLINICS" :key="clinic.slug">
+          <a v-if="clinic.bookingUrl" class="btn btn--primary ext" :href="clinic.bookingUrl" target="_blank" rel="noopener external">預約{{ clinic.name }}</a>
+        </template>
         <a class="btn btn--line" href="/contact/">聯絡我們</a>
       </div>
     </div>

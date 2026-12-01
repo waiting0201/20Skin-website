@@ -19,6 +19,10 @@ export const clinicUnit: UnitDefinition = {
     { key: 'address', label: '地址', type: 'text', required: true, requiredOnCreate: true, group: '基本資料' },
     { key: 'phone', label: '電話', type: 'text', required: true, requiredOnCreate: true, group: '基本資料' },
     { key: 'lineUrl', label: 'LINE 連結', type: 'text', group: '基本資料' },
+    // 🔴 兩個院區用的是不同的預約系統（決策 38）。沒有院區脈絡的「立即預約」一律連到診所據點列表，
+    //    由訪客在那裡挑院區 —— 所以這一格就是全站預約網址的唯一來源，全站設定已經沒有那一格了。
+    { key: 'bookingUrl', label: '預約連結', type: 'text', group: '基本資料',
+      hint: '據點頁、診所據點列表的「預約此院區」、只在這個院區看診的醫師頁「立即預約」都會連到這裡。留空就不顯示預約按鈕。' },
     // 🔴 頂層的 summary（content-fields.ts）。據點列表與品牌理念頁的院區卡片讀的就是這一句。
     { key: 'summary', label: '摘要', type: 'textarea', group: '基本資料', hint: '診所據點頁與品牌理念頁院區卡片上的那句說明；下方「簡介」留空時，據點頁的導言也用這一句。' },
     { key: 'latitude', label: '緯度', type: 'number', group: '地圖', hint: '提供給搜尋引擎的座標。頁面上的地圖是用「地址」定位的，要移動地圖請改地址。', requiredOnCreate: true },

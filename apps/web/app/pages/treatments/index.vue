@@ -234,7 +234,7 @@ const faqs = [
         <p>療程適用性需經醫師面診評估。歡迎預約門診，由醫師依實際膚況規劃合適的組合與節奏。</p>
       </div>
       <div class="tov-cta__actions">
-        <a class="btn btn--primary ext" :href="bookingUrl()" target="_blank" rel="noopener external">立即預約</a>
+        <a class="btn btn--primary" :href="BOOKING_HUB">立即預約</a>
         <a class="btn btn--line" href="/faq/">看常見問題</a>
       </div>
     </div>

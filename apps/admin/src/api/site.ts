@@ -33,8 +33,8 @@ export interface AiFaqSettings {
   enabled: boolean
   panelTitle: string
   welcomeMessage: string
-  /** 轉真人出口：預約。 */
-  bookingUrl: string
+  // ⚠️ 沒有預約網址：2026-12-01 拿掉。兩個院區用的是不同的預約系統，網址改存在據點的「預約連結」（決策 38）；
+  //    沒有院區脈絡的「立即預約」連到診所據點列表。設定鍵 `aifaq.handoffBookingUrl` 留在資料庫，不讀也不寫。
   // ⚠️ 沒有 LINE：2026-10-02 拿掉。LINE 依院區分流，名單取自據點的「LINE 連結」（決策 28）；
   //    這裡原本是「填了就蓋掉院區名單」的覆寫，留空時畫面上看不出任何作用。
   //    設定鍵 `aifaq.handoffLineUrl` 留在資料庫（同 site.logoImage、nap.json），不讀也不寫。
@@ -98,7 +98,6 @@ const KEYS = {
   aiFaqEnabled: 'aifaq.enabled',
   aiFaqPanelTitle: 'aifaq.panelTitle',
   aiFaqWelcome: 'aifaq.welcomeText',
-  aiFaqBookingUrl: 'aifaq.handoffBookingUrl',
 } as const
 
 const settings = {
@@ -122,7 +121,6 @@ const settings = {
         enabled: settingBool(map, KEYS.aiFaqEnabled, false),
         panelTitle: settingText(map, KEYS.aiFaqPanelTitle),
         welcomeMessage: settingText(map, KEYS.aiFaqWelcome),
-        bookingUrl: settingText(map, KEYS.aiFaqBookingUrl),
       },
       updatedAt: latest,
       updatedByUserId: latestBy?.updatedByUserId ?? null,
@@ -148,7 +146,6 @@ const settings = {
       changes[KEYS.aiFaqEnabled] = patch.aiFaq.enabled ? 'true' : 'false'
       changes[KEYS.aiFaqPanelTitle] = patch.aiFaq.panelTitle
       changes[KEYS.aiFaqWelcome] = patch.aiFaq.welcomeMessage
-      changes[KEYS.aiFaqBookingUrl] = patch.aiFaq.bookingUrl
     }
 
     await writeSettings(changes)
@@ -539,9 +536,8 @@ export type MenuItemPatch = Partial<
   Pick<MenuItem, 'label' | 'linkKind' | 'autoChildren' | 'contentUnit' | 'contentItemId' | 'url' | 'relAttr' | 'openInNewTab'>
 >
 
-/** `booking.20skin.tw` 與 `20skinshop.com` 在這裡，而且只在這裡（docs/08 §G-3；
- * CLAUDE.md 決策 4）。兩者都是 LinkKind=3 ＋ IsExternal=1，任何人想在別的地方
- * 放這兩個網域，就是在把已排除的範圍偷渡回來。 */
+/** `20skinshop.com` 在選單裡是 LinkKind=3 ＋ IsExternal=1（docs/08 §G-3；CLAUDE.md 決策 4）。
+ * ⚠️ 預約網址已不在選單：兩個院區各一個，存在據點的「預約連結」（決策 38）。 */
 
 interface ServerMenuNode {
   id: number | null

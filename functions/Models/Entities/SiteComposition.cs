@@ -79,9 +79,9 @@ public sealed class HomeSectionItem
 /// <summary>
 /// 導覽選單與頁尾（docs/08 §G-3）。
 /// <para>
-/// ⚠️ <c>booking.20skin.tw</c> 與 <c>20skinshop.com</c> 在整個 schema 的唯一落點就是本表的
-/// 兩筆 <see cref="MenuLinkKind.ExternalUrl"/> ＋ <see cref="IsExternal"/> 記錄。
-/// 它們<b>不進內容表、不進 sitemap、不進 301 對照表</b>（CLAUDE.md 決策 4）。
+/// ⚠️ <c>20skinshop.com</c> 是本表的 <see cref="MenuLinkKind.ExternalUrl"/> ＋ <see cref="IsExternal"/> 記錄，
+/// <b>不進內容表、不進 sitemap、不進 301 對照表</b>（CLAUDE.md 決策 4）。
+/// 預約網址 2026-12-01 起改存在據點的 <c>Clinics.BookingUrl</c>（兩個院區各一個，決策 38）。
 /// </para>
 /// </summary>
 public sealed class MenuItem

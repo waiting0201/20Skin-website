@@ -13,9 +13,9 @@ export interface NavItem {
   children?: NavItem[]
 }
 
-/** 兩個外部導流連結。docs/CLAUDE.md 決策 4：只以外部連結存在，不納入 sitemap。 */
+/** 外部導流連結。docs/CLAUDE.md 決策 4：只以外部連結存在，不納入 sitemap。
+ *  ⚠️ 預約網址不在這裡：兩個院區各一個，存在據點的「預約連結」（決策 38，`utils/booking.ts`）。 */
 export const EXTERNAL = {
-  booking: 'https://booking.20skin.tw/MainMs/Login',
   shop: 'https://www.20skinshop.com/',
 } as const
 

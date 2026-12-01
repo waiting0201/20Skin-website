@@ -2299,6 +2299,10 @@ namespace Skin20.Api.Data.Migrations
                         .HasMaxLength(300)
                         .HasColumnType("nvarchar(300)");
 
+                    b.Property<string>("BookingUrl")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
                     b.Property<string>("Intro")
                         .HasColumnType("nvarchar(max)");
 

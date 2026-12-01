@@ -154,7 +154,7 @@ usePageHead({
           <a class="c-tag" :href="`/treatments/${category.slug}/`">{{ category.name }}</a>
         </div>
         <div class="tdetail-hero__cta">
-          <a class="btn btn--primary ext" :href="bookingUrl()" target="_blank" rel="noopener external">立即預約</a>
+          <a class="btn btn--primary" :href="BOOKING_HUB">立即預約</a>
         </div>
       </div>
 
@@ -434,7 +434,7 @@ usePageHead({
       <h2>想進一步了解是否適合自己？</h2>
       <p>實際治療方案需由醫師依現場評估膚況後規劃，歡迎預約門診諮詢，由醫師為你說明適合的方向。</p>
       <div class="tdetail-cta-band__actions">
-        <a class="btn btn--primary ext" :href="bookingUrl()" target="_blank" rel="noopener external">立即預約</a>
+        <a class="btn btn--primary" :href="BOOKING_HUB">立即預約</a>
       </div>
     </div>
   </section>

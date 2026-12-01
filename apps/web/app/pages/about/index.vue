@@ -194,7 +194,7 @@ usePageHead({
           <p>理念要落到自己的臉上，還是需要醫師實際看過。</p>
         </div>
         <div class="about-cta__actions">
-          <a class="btn btn--primary ext" :href="bookingUrl()" target="_blank" rel="noopener external">立即預約</a>
+          <a class="btn btn--primary" :href="BOOKING_HUB">立即預約</a>
           <a class="btn btn--line" href="/contact/">聯絡我們</a>
         </div>
       </div>

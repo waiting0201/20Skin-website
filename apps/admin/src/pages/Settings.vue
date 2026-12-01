@@ -51,7 +51,7 @@ const form = reactive<SiteSettingsDraft>({
   contactEmail: '',
   socialLinks: [],
   footerCopyright: '',
-  aiFaq: { enabled: false, panelTitle: '', welcomeMessage: '', bookingUrl: '' },
+  aiFaq: { enabled: false, panelTitle: '', welcomeMessage: '' },
   updatedAt: '',
   updatedByUserId: null,
 })
@@ -246,9 +246,11 @@ async function save() {
               <textarea v-model="form.aiFaq.welcomeMessage" class="adm-textarea" :disabled="!canEdit" />
             </div>
             <div class="adm-field">
-              <label class="adm-field__label">線上預約網址</label>
-              <input v-model="form.aiFaq.bookingUrl" class="adm-input" type="text" :disabled="!canEdit">
-              <p class="adm-field__hint">全站每一顆「立即預約」按鈕（頁首、各頁、線上諮詢面板）都連到這裡。留空則用預設的預約系統網址。</p>
+              <label class="adm-field__label">線上預約</label>
+              <p class="adm-field__hint">
+                兩個院區各有自己的預約系統，請到「據點」修改該院區的「預約連結」。
+                頁首與各頁的「立即預約」會先帶到診所據點頁，讓訪客選擇院區。
+              </p>
             </div>
             <div class="adm-field">
               <label class="adm-field__label">轉接真人：LINE</label>

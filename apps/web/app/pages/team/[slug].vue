@@ -31,6 +31,9 @@ if (!doctor) {
 //    這一頁本來就取了 `CLINICS`（下方時段表在用），沒有多打任何一支 API。
 // ⚠️ 查不到就回空字串，不印出錯的名稱。
 const clinicName = (s: string) => findClinic(s)?.name ?? ''
+// 「立即預約」依駐診院區分流（決策 38）：只在一個院區看診就直接連那個院區的預約系統，
+// 兩個院區都有（或那個院區沒填預約連結）就帶到診所據點列表讓訪客選。
+const booking = bookingTarget(doctor.clinics.map((c) => findClinic(c.clinicSlug) ?? {}))
 
 const heroRole = doctor.heroRole ?? doctor.jobTitle
 const displayTags = doctor.expertiseTags ?? doctor.tags
@@ -137,7 +140,8 @@ usePageHead({
         </table>
 
         <div class="doc-hero__cta">
-          <a class="btn btn--primary ext" :href="bookingUrl()" target="_blank" rel="noopener external">立即預約</a>
+          <a v-if="booking.external" class="btn btn--primary ext" :href="booking.href" target="_blank" rel="noopener external">立即預約</a>
+          <a v-else class="btn btn--primary" :href="booking.href">立即預約</a>
         </div>
       </div>
     </div>
@@ -425,7 +429,10 @@ usePageHead({
       <!-- 這位成員自己的職稱（後台「職稱」），不寫死某一個人的介紹。 -->
       <p v-else>{{ doctor.name }}：{{ roleText(doctor.jobTitle) }}。</p>
       <div class="doc-cta__actions">
-        <a v-if="doctor.isPhysician" class="btn btn--primary ext" :href="bookingUrl()" target="_blank" rel="noopener external">立即預約</a>
+        <template v-if="doctor.isPhysician">
+          <a v-if="booking.external" class="btn btn--primary ext" :href="booking.href" target="_blank" rel="noopener external">立即預約</a>
+          <a v-else class="btn btn--primary" :href="booking.href">立即預約</a>
+        </template>
         <a v-else class="btn btn--primary" href="/about/new-chinese-aesthetics/">認識新中式美學</a>
       </div>
     </div>

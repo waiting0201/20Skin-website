@@ -1950,6 +1950,7 @@ public sealed class ContentHandler(
         ["address"] = c.Address,
         ["phone"] = c.Phone,
         ["lineUrl"] = c.LineUrl,
+        ["bookingUrl"] = c.BookingUrl,
         ["latitude"] = c.Latitude,
         ["longitude"] = c.Longitude,
         ["mapUrl"] = c.MapUrl,
@@ -1981,6 +1982,7 @@ public sealed class ContentHandler(
         else if (isCreate) throw AppException.BadRequest(ErrorCodes.ValidationRequired, "phone 為必填欄位。");
 
         if (f.TryGetProperty("lineUrl", out _)) c.LineUrl = JStr(f, "lineUrl");
+        if (f.TryGetProperty("bookingUrl", out _)) c.BookingUrl = JStr(f, "bookingUrl");
 
         if (JDecimal(f, "latitude") is decimal lat) c.Latitude = lat;
         else if (isCreate) throw AppException.BadRequest(ErrorCodes.ValidationRequired, "latitude 為必填欄位。");

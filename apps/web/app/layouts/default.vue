@@ -35,7 +35,6 @@ defineProps<{ section?: string }>()
       v-if="siteSettings.aiFaqEnabled"
       :panel-title="siteSettings.aiFaqPanelTitle"
       :welcome-text="siteSettings.aiFaqWelcomeText"
-      :booking-url="siteSettings.aiFaqHandoffBookingUrl"
       :line-contacts="lineContacts"
     />
   </div>

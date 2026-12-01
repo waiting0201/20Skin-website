@@ -12,7 +12,7 @@ namespace Skin20.Api.Handlers;
 
 /// <summary>
 /// docs/10 §3.4：導覽選單與頁尾。
-/// ⚠️ `booking.20skin.tw` 與 `20skinshop.com` 在這裡，**而且只在這裡**（CLAUDE.md 決策 4）。
+/// ⚠️ 外部導流連結（`20skinshop.com`）以 LinkKind=3 存在這裡（CLAUDE.md 決策 4）；預約網址在據點（決策 38）。
 ///
 /// <para>
 /// 設計取捨：<c>PUT</c> 對每個有提供的選單（<c>main</c>／<c>footer</c>）採<b>整棵樹整批替換</b>——

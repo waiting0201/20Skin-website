@@ -58,7 +58,7 @@ const isActive = (href: string) =>
         </nav>
 
         <div class="c-header__cta">
-          <a class="btn btn--primary btn--sm ext" :href="bookingUrl()" target="_blank" rel="noopener external">立即預約</a>
+          <a class="btn btn--primary btn--sm" :href="BOOKING_HUB">立即預約</a>
           <a class="btn btn--line btn--sm ext" :href="EXTERNAL.shop" target="_blank" rel="noopener external">線上購物</a>
         </div>
 
@@ -75,7 +75,7 @@ const isActive = (href: string) =>
       </div>
 
       <div class="c-header__ctabar">
-        <a class="ext" :href="bookingUrl()" target="_blank" rel="noopener external">立即預約</a>
+        <a :href="BOOKING_HUB">立即預約</a>
       </div>
     </div>
   </header>

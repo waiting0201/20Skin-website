@@ -18,10 +18,9 @@ const props = withDefaults(
   defineProps<{
     panelTitle?: string
     welcomeText?: string
-    bookingUrl?: string
     lineContacts?: { name: string; url: string }[]
   }>(),
-  { panelTitle: 'AI 線上諮詢', welcomeText: '', bookingUrl: '', lineContacts: () => [] },
+  { panelTitle: 'AI 線上諮詢', welcomeText: '', lineContacts: () => [] },
 )
 
 type Role = 'user' | 'bot' | 'pending'
@@ -35,11 +34,13 @@ const MAX_HISTORY = 4
 
 const { public: { apiBaseUrl } } = useRuntimeConfig()
 
-const bookingHref = computed(() => props.bookingUrl || bookingUrl())
+// 預約門診：連到診所據點列表，由訪客選院區（決策 38，兩個院區用不同的預約系統）。
+// ⚠️ 雖然是站內連結，仍然開新分頁 —— 在這一頁換頁會把整段對話清掉（對話不留存，見檔頭）。
+const bookingHref = BOOKING_HUB
 
 // 轉 LINE 諮詢：**依院區分流**（Tim 定案 2026-10-01），名單來自據點單元的「LINE 連結」。
 // ⚠️ 全站設定原本有一格「填了就統一用那一個」的覆寫，2026-10-02 拿掉（留空時看不出作用）。
-// ⚠️ LINE 沒有寫死的預設值（`EXTERNAL` 只有預約與商城）——
+// ⚠️ LINE 沒有寫死的預設值（`EXTERNAL` 只有商城）——
 //    沒有任何院區填就不顯示那個出口，而不是連到一個猜出來的網址。
 const lineLinks = computed(() => props.lineContacts)
 
@@ -255,7 +256,7 @@ function classOf(role: Role) {
               <span v-if="j > 0">、</span><a class="ext" :href="line.url" target="_blank" rel="noopener external">{{ line.name }}</a>
             </template>／
           </template>
-          <a class="ext" :href="bookingHref" target="_blank" rel="noopener external">預約門診</a>
+          <a class="ext" :href="bookingHref" target="_blank" rel="noopener">預約門診</a>
         </p>
       </template>
     </div>
@@ -282,7 +283,7 @@ function classOf(role: Role) {
     </form>
 
     <p class="c-chat__foot">
-      AI 回覆僅供衛教參考，無法取代醫師診斷。需要個人化建議請<a class="ext" :href="bookingHref" target="_blank" rel="noopener external">預約門診</a>。
+      AI 回覆僅供衛教參考，無法取代醫師診斷。需要個人化建議請<a class="ext" :href="bookingHref" target="_blank" rel="noopener">預約門診</a>。
       <!-- 🔴 隱藏 reCAPTCHA 徽章的條件是在附近顯示這段聲明與兩個連結（見 useBotCheck 的 hideBadge）。 -->
       本面板受 reCAPTCHA 保護，適用 Google 的
       <a href="https://policies.google.com/privacy" target="_blank" rel="noopener external">隱私權政策</a>與
