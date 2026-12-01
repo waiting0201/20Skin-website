@@ -172,7 +172,8 @@
     pointer-events: none;
   }
   .home-philosophy__points { display: flex; flex-direction: column; gap: var(--sp-5); margin-bottom: var(--sp-6); }
-  .home-philosophy__point h4 { margin-bottom: var(--sp-2); }
+  /* 2026-12-01 由 h4 改成 h3（這一區補上了 h2），字級維持原本 h4 的大小 */
+  .home-philosophy__point h3 { font-size: var(--fs-md); margin-bottom: var(--sp-2); }
   .home-philosophy__point p { font-size: var(--fs-sm); }
 
   @media (max-width: 1024px) {

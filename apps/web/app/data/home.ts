@@ -107,7 +107,7 @@ interface HomeSection {
  *    主視覺不在這裡：它固定在最上面、永遠渲染（全頁唯一的 `<h1>` 在裡面）。
  */
 const ORDERABLE_SECTIONS = [
-  'specialties', 'featured-treatments', 'latest-articles', 'doctors', 'clinics', 'brand-story',
+  'specialties', 'brand-story', 'featured-treatments', 'latest-articles', 'doctors', 'clinics',
 ] as const
 
 /**

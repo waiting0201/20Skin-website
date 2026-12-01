@@ -54,10 +54,14 @@ usePageHead({
         <div class="about-quote__media">
           <img src="/assets/img/photo-calligraphy.jpg" alt="低頭執筆、在宣紙上書寫書法" width="742" height="928" loading="lazy">
         </div>
-        <blockquote class="about-quote__body">
-          <p class="about-quote__text">以古為師，<br>將東方的美學藝術，<br>與「醫美微整形」創新結合。</p>
-          <cite class="about-quote__cite">安喬｜執行長・「新中式美學」創始人</cite>
-        </blockquote>
+        <div class="about-quote__body">
+          <!-- 開場句由首頁主視覺移來（2026-12-01）。放在 blockquote 外 —— 它不是安喬的引文。 -->
+          <p class="about-quote__lead">人生最大的快樂，來自對美的欣賞，而「藝術」是美的最高境界。</p>
+          <blockquote>
+            <p class="about-quote__text">以古為師，<br>將東方的美學藝術，<br>與「醫美微整形」創新結合。</p>
+            <cite class="about-quote__cite">安喬｜執行長・「新中式美學」創始人</cite>
+          </blockquote>
+        </div>
       </div>
     </section>
 

@@ -305,7 +305,7 @@ const HOME_SECTION_META: Record<
   //    與決策 24 的 Logo、2026-10-01 的 NAP 同一類「編了不生效」。
   //    ⚠️ 版位自存的 items 仍原樣往返（`section.items` 照送），切回來時還在。
   //    ⚠️ 它仍然可以拖曳與開關 —— 那兩個前台有讀（決策 23）。
-  'brand-story': { title: '品牌理念摘要', subtitle: '新中式美學', targetUnit: null },
+  'brand-story': { title: '品牌理念摘要', subtitle: '四季怎麼看自然', targetUnit: null },
 }
 
 interface ServerHomeSection {

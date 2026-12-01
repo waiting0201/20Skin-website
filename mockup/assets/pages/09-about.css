@@ -66,6 +66,15 @@
   color: var(--ink);
 }
 .about-quote__cite { display: block; margin-top: var(--sp-6); font-size: var(--fs-sm); color: var(--ink-50); font-style: normal; }
+/* 開場句（2026-12-01 由首頁主視覺移來）。放在 blockquote 外面 ——
+   這句不是安喬的引文，不能掛在她的名字底下。 */
+.about-quote__lead {
+  font-size: var(--fs-md);
+  color: var(--ink-70);
+  padding-bottom: var(--sp-5);
+  margin-bottom: var(--sp-6);
+  border-bottom: 1px solid var(--line);
+}
 
 @media (max-width: 768px) {
   .about-quote__layout { grid-template-columns: 1fr; gap: var(--sp-6); }

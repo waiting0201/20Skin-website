@@ -86,10 +86,12 @@ usePageHead({
       <div class="home-hero__copy">
         <span class="u-eyebrow">WELCOME TO 20SKIN</span>
         <h1 class="home-hero__title">要自然<span class="home-hero__title-dot">‧</span><br>找四季</h1>
-        <p class="home-hero__lede">人生最大的快樂，來自對美的欣賞，而「藝術」是美的最高境界。</p>
-        <p class="home-hero__desc">20SKIN 結合皮膚科專科醫療與個人化精準評估，以「新中式美學」的節制手法，為每一位求美者規劃屬於自己的自然樣貌，而非單一標準的臉孔。</p>
+        <p class="home-hero__lede">先看整體，保留你的樣子。</p>
+        <p class="home-hero__desc">四季從皮膚科專業出發，先了解你的膚況、在意的地方和日常需求。新中式美學講究比例與留白；放在一張臉上，就是看五官與表情的整體協調，也珍惜原有的特色。需不需要做、適合怎麼做，由醫師面診後和你一起討論。</p>
+        <!-- 外連的「立即預約」header 一直都在，首屏改成先帶人看門診與理念（2026-12-01）。 -->
         <div class="home-hero__cta">
-          <a class="btn btn--primary ext" :href="bookingUrl()" target="_blank" rel="noopener external">立即預約</a>
+          <a class="btn btn--primary" href="/clinics/">查看門診與預約</a>
+          <a class="btn btn--ghost" href="/about/">認識四季的理念</a>
         </div>
       </div>
 
@@ -238,7 +240,7 @@ usePageHead({
           <div class="c-sechead__text">
             <span class="u-eyebrow">OUR DOCTORS</span>
             <h2>醫師團隊</h2>
-            <p>皮膚科專科醫師與藝術總監團隊，共同把關每一項療程規劃。</p>
+            <p>是否施作與療程規劃由醫師面診評估；藝術總監提供美學觀點。</p>
           </div>
           <a class="c-sechead__more" href="/team/">查看全部 {{ FEATURED_DOCTORS.length }} 位團隊成員 →</a>
         </div>
@@ -326,17 +328,21 @@ usePageHead({
         </div>
 
         <div class="home-philosophy__copy">
-          <span class="home-philosophy__kicker">新中式美學</span>
+          <h2 class="home-philosophy__kicker">四季怎麼看自然</h2>
           <p class="home-philosophy__quote">以古為師，將東方的美學藝術，與「醫美微整形」創新結合。</p>
 
           <div class="home-philosophy__points">
             <div class="home-philosophy__point">
-              <h4 class="c-heading-bar">新中式美學</h4>
-              <p>以古為師，將東方的美學藝術與醫美微整形創新結合，追求歷久彌新的自然樣貌。</p>
+              <h3 class="c-heading-bar">先看整體</h3>
+              <p>先看五官比例、表情與膚況的整體協調，而不是只盯著單一部位。</p>
             </div>
             <div class="home-philosophy__point">
-              <h4 class="c-heading-bar">彩妝式輕醫美</h4>
-              <p>強調五官與氣質的整體協調，而非單一標準的網紅罐頭臉。</p>
+              <h3 class="c-heading-bar">懂得留白</h3>
+              <p>能不做的就不做，該分次的就分次，保留你原有的表情與特色。</p>
+            </div>
+            <div class="home-philosophy__point">
+              <h3 class="c-heading-bar">醫師評估</h3>
+              <p>需不需要做、適合怎麼做，由醫師面診評估後和你一起討論。</p>
             </div>
           </div>
 
