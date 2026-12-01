@@ -3,6 +3,8 @@ FromPath,ToPath,StatusCode,IsActive
 /index2.php,/,301,1
 /doctor.php,/team/,301,1
 /contact.php,/clinics/,301,1
+/contact-20.php,/clinics/erlin/,301,1
+/contact-4g.php,/clinics/erlin/,301,1
 /make-up-style.php,/about/makeup-style/,301,1
 /news-art.php,/about/new-chinese-aesthetics/,301,1
 /product01.php,/treatments/,301,1

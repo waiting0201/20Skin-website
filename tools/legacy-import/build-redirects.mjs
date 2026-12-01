@@ -43,6 +43,10 @@ add('/index2.php', '/')
 add('/doctor.php', '/team/')
 // contact.php 的內容是三個院區的地址、交通與空間照 —— 對應的是據點頁而不是聯絡表單頁。
 add('/contact.php', '/clinics/')
+// 舊站另有兩張二林院區頁（contact.php 只用錨點，從沒連到它們，2026-12-01 由外部搜尋結果發現）。
+// 正式資料庫由 migration LegacyContactRedirects 寫入；這裡留一份，對照表才完整。
+add('/contact-20.php', '/clinics/erlin/')
+add('/contact-4g.php', '/clinics/erlin/')
 // 🔴 這兩頁的實際網址是 `/about/{slug}/`，**不是** `ContentItems.UrlPath` 記的 `/{slug}/` ——
 //    前台把長版故事放在 /about/ 底下（app/pages/about/[slug].vue），選單與 canonical 都是那個。
 //    資料庫那邊沒跟上，於是 sitemap 收了兩個會 404 的網址（見下方的 assertToPathExists）。

@@ -8,6 +8,7 @@
 // 據點頁是地區 SEO 的主要落地頁（docs/03-seo-geo.md §3 地區軸），NAP 必須
 // 與頁尾（app/data/navigation.ts 的 CLINIC_NAP）逐字一致 —— clinics.ts 已經
 // 直接讀 CLINIC_NAP 組出 phone/address，不會各自維護一份而失準。
+import { SITE_ORIGIN } from '#shared/site'
 import { getClinics, clinicOpeningHours } from '~/data/clinics'
 
 const CLINICS = await getClinics()
@@ -24,15 +25,37 @@ if (!clinic) {
 const otherClinic = CLINICS.find((c) => c.slug !== clinic.slug)
 const residentDoctors = await doctorsByClinic(clinic.slug, true)
 
+// 台灣地址拆成 PostalAddress：「縣市」＋「鄉鎮市區」＋其餘。開頭若帶郵遞區號（3～6 碼）一併取出。
+// ⚠️ 拆不出來就退回純字串 —— 寧可少一層結構，也不要輸出半套（例如 streetAddress 吃掉整串）。
+function postalAddressOf(raw: string): Record<string, string> | string {
+  const m = raw.replace(/\s+/g, '').match(/^(\d{3,6})?(.{2}[縣市])(.{1,3}?[鄉鎮市區])(.+)$/)
+  if (!m) return raw
+  const [, postalCode, region, locality, street] = m
+  return {
+    '@type': 'PostalAddress',
+    ...(postalCode ? { postalCode } : {}),
+    addressRegion: region!,
+    addressLocality: locality!,
+    streetAddress: street!,
+    addressCountry: 'TW',
+  }
+}
+
+const clinicUrl = `${SITE_ORIGIN}/clinics/${clinic.slug}/`
+const heroSrc = clinic.heroPhoto?.src
+
 const jsonLd: Record<string, unknown> = {
   '@context': 'https://schema.org',
   '@type': 'MedicalClinic',
   name: clinic.name,
+  url: clinicUrl,
   description: clinic.jsonLdDescription,
-  address: clinic.address,
+  ...(heroSrc ? { image: /^https?:\/\//.test(heroSrc) ? heroSrc : SITE_ORIGIN + heroSrc } : {}),
+  address: postalAddressOf(clinic.address),
   telephone: clinic.phone,
   medicalSpecialty: clinic.medicalSpecialty,
   openingHoursSpecification: clinicOpeningHours(clinic),
+  parentOrganization: { '@type': 'Organization', name: '20SKIN 美醫集團', url: `${SITE_ORIGIN}/` },
 }
 // hasMap：把頁面上的地圖指向的同一個位置，也告訴搜尋引擎（docs/03 §2 地區軸）。
 jsonLd.hasMap = clinic.mapLinkUrl
@@ -423,7 +446,8 @@ onMounted(() => {
   <!-- =====================================================================
        9. 常見問題
        ===================================================================== -->
-  <section class="section section--alt" id="faq">
+  <!-- 沒有關聯 FAQ 就整區不出現：只剩標題的空區塊比沒有更糟（2026-12-01，兩個院區當時都是 0 題）。 -->
+  <section v-if="clinic.faqs.length" class="section section--alt" id="faq">
     <div class="container">
       <div class="c-sechead">
         <div class="c-sechead__text">

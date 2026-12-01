@@ -1798,6 +1798,18 @@ navigationFallback，那 7 條實際上永遠走設定檔，資料庫只是備�
       Search Console 已驗證（`server/routes/google3a4cb9cefccfec08.html.ts`，**不要刪**）。
 - [ ] 🔴 **根網域 `20skin.tw` 的 301 仍掛在舊主機的 Apache 上**（`162.241.224.41`，保留路徑與 query，2026-11-30 實測）——
       要改成 GoDaddy「轉寄」（301、保留路徑）之後舊主機才能退租，否則退租當天根網域整個打不開
+- [x] **院區頁的 GEO 補強（2026-12-01，起因是外部給的「讓 ChatGPT 找得到」建議）**：
+      實測 robots、AI 爬蟲（OAI-SearchBot／GPTBot／ChatGPT-User 全 200）、sitemap 都已 OK，真正的缺口三個，已修：
+      ① 舊站兩張二林院區頁 `/contact-20.php`、`/contact-4G.php` 在新站是 404 → migration `LegacyContactRedirects` 301 到 `/clinics/erlin/`
+        （盤點漏掉是因為 contact.php 只用錨點、從沒連到這兩個檔名）；
+      ② 院區頁「常見問題」在沒有關聯 FAQ 時只剩一個空標題（兩院區都是 0 題）→ 整區不渲染；
+      ③ 院區 `MedicalClinic` JSON-LD 補 `url`／`image`／`parentOrganization`，`address` 改 `PostalAddress`。
+- [ ] 🔴 **院方確認二林的正確地址電話**：`contact-20.php` 寫「儒林路二段 **308** 號、04-**8958789**」，
+      新站與舊站 contact.php 都是「**310** 號、04-**8958678**」。確認後 Google 商家檔案、預約系統一起對齊
+- [ ] **院區頁沒有「健保怎麼掛號／自費怎麼預約」**（整頁沒有「掛號」「健保」「自費」三個詞）——
+      內容要院方給；做法是後台建 FAQ、在「據點 → 關聯 FAQ」掛上、發布，不必改程式
+- [ ] **據點的經緯度沒填**（後台「據點 → 地圖」），填了 JSON-LD 才會輸出 `geo`
+- [ ] 上線後看 Search Console 的 404 報表與 App Insights，補其他漏掉的舊 `*.php` 網址；提交 sitemap
 - [ ] HSTS：正式站回 `max-age=31536000; includeSubDomains`，所有 `*.20skin.tw` 子網域都會被強制 HTTPS，確認 `booking.20skin.tw` 等都有憑證
 - [ ] **SMTP 設定**（`Smtp__Host`／`Smtp__FromAddress`…）與 `contact.recipientEmail` —— 🔴 **2026-09-15 以 `az` 確認：`Smtp__*` 一個鍵都沒有**。表單就算通過驗證也不會寄出任何通知信，只會在 log 留 warning
 - [x] ~~**`GITHUB_REPO` 與 `GITHUB_DISPATCH_TOKEN` 設進 Function App**~~
